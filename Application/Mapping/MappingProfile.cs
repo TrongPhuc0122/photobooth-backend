@@ -61,6 +61,8 @@ namespace Application.Mappings
             // Payment
             CreateMap<Payment, PaymentDto>();
             CreateMap<CreatePaymentDto, Payment>();
+            CreateMap<PaymentNotification, PaymentNotifyDto>();
+            CreateMap<CreatePaymentNotifyDto, PaymentNotification>();
         }
     }
 }

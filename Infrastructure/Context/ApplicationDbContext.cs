@@ -28,6 +28,14 @@ namespace Infrastructure.Context
                 .HasIndex(v => v.InvoiceCode)
                 .IsUnique();
                 
+            modelBuilder.Entity<Booths>(b =>
+            {
+                b.Property(x => x.BoothPaymentId)
+                .ValueGeneratedOnAdd()
+                .UseIdentityColumn(seed: 1, increment: 1);
+
+                b.HasIndex(x => x.BoothPaymentId).IsUnique();
+            });
             foreach (var entityType in modelBuilder.Model.GetEntityTypes())
             {
                 if (!typeof(BaseEntity).IsAssignableFrom(entityType.ClrType))

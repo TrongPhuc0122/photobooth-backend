@@ -47,7 +47,7 @@ namespace API.Controllers
         [HttpPost("{boothId:Guid}")]
         public async Task<IActionResult> Create([FromRoute] Guid boothId, [FromBody] CreateInvoicesDto model)
         {
-            var result = await _invoiceService.CreateAsync(boothId, model);
+            var result = await _invoiceService.CreateInvoice(boothId, model);
             return ToActionResult(result);
         }
     }

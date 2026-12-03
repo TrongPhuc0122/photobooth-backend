@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Options;
 using System.Net.Http.Json;
+using QRCoder;
 
 namespace Application.Services;
 
@@ -28,17 +29,23 @@ public class EPAYClientService : IEPAYClientService
 
         var plain = JsonSerializer.Serialize(dto);
         var encrypted = Encrypt3DesHex(plain, _options.Key3Des);
-
         var req = new CreateRequest
         {
             pcode = "9000",
             merchant_code = _options.MerchantCode,
             data = encrypted
         };
-
         var httpRes = await _http.PostAsJsonAsync(_options.BaseUrl + "registerVA", req);
-        var result = await httpRes.Content.ReadFromJsonAsync<RegisterResDto>();
+        var rawBody = await httpRes.Content.ReadAsStringAsync();
+        
+        if (!httpRes.IsSuccessStatusCode)
+        {
+            return ServiceResult<RegisterResDto>.InternalServerError(
+                $"EPAY trả về {httpRes.StatusCode}: {rawBody}");
+        }
 
+        var result = JsonSerializer.Deserialize<RegisterResDto>(rawBody);
+        
         if (result is null)
         {
             return ServiceResult<RegisterResDto>.InternalServerError("EPAY trả về dữ liệu không đọc được");
@@ -47,6 +54,92 @@ public class EPAYClientService : IEPAYClientService
         return ServiceResult<RegisterResDto>.Success(result);
     }
 
+    public async Task<ServiceResult<MappingResDto>> MappingAsync(bool isMapping_map_id, string id)
+    {
+        try
+        {
+            bool isRequestId = id.StartsWith(_options.MerchantCode + "_", StringComparison.Ordinal);
+
+            if (isRequestId && isMapping_map_id)
+                return ServiceResult<MappingResDto>.BadRequest("map_id không thể là request_id");
+            if (!isRequestId && !isMapping_map_id)
+                return ServiceResult<MappingResDto>.BadRequest("request_id phải bắt đầu bằng merchant_code");
+
+            var key   = isMapping_map_id ? "map_id" : "request_id";
+            var plain = JsonSerializer.Serialize(new Dictionary<string, string> { [key] = id });
+            var encrypted = Encrypt3DesHex(plain, _options.Key3Des);
+
+            var req = new CreateRequest
+            {
+                pcode = isMapping_map_id ? "9098" : "9099",
+                merchant_code = _options.MerchantCode,
+                data = encrypted
+            };
+            if(isMapping_map_id) req.pcode = "9098";
+            
+            var httpRes = await _http.PostAsJsonAsync(_options.BaseUrl + "registerVA", req);
+            var rawBody = await httpRes.Content.ReadAsStringAsync();
+            
+            if (!httpRes.IsSuccessStatusCode)
+            {
+                return ServiceResult<MappingResDto>.InternalServerError(
+                    $"EPAY trả về {httpRes.StatusCode}: {rawBody}");
+            }
+
+            var result = JsonSerializer.Deserialize<MappingResDto>(rawBody);
+            
+            if (result is null)
+            {
+                return ServiceResult<MappingResDto>.InternalServerError("EPAY trả về dữ liệu không đọc được");
+            }
+
+            return ServiceResult<MappingResDto>.Success(result);
+        }
+        catch(KeyNotFoundException ex)
+        {
+            return ServiceResult<MappingResDto>.InternalServerError($"Lỗi gọi API {ex}");
+        }
+    }
+
+    public async Task<ServiceResult<CancelDto>> CancelAsync(CreateCancelDto dto)
+    {
+        try
+        {
+            var plain = JsonSerializer.Serialize(dto);
+            var encrypted = Encrypt3DesHex(plain, _options.Key3Des);
+            var req = new CreateRequest
+            {
+                pcode = "9000",
+                merchant_code = _options.MerchantCode,
+                data = encrypted
+            };
+
+            
+            var httpRes = await _http.PostAsJsonAsync(_options.BaseUrl + "registerVA", req);
+            var rawBody = await httpRes.Content.ReadAsStringAsync();
+
+            
+            if (!httpRes.IsSuccessStatusCode)
+            {
+                return ServiceResult<CancelDto>.InternalServerError(
+                    $"EPAY trả về {httpRes.StatusCode}: {rawBody}");
+            }
+
+            var result = JsonSerializer.Deserialize<CancelDto>(rawBody);
+            
+            if (result is null)
+            {
+                return ServiceResult<CancelDto>.InternalServerError("EPAY trả về dữ liệu không đọc được");
+            }
+
+            return ServiceResult<CancelDto>.Success(result);
+
+        }
+        catch(KeyNotFoundException ex)
+        {
+            return ServiceResult<CancelDto>.InternalServerError($"Lỗi gọi API {ex}");
+        }
+    }
     private static string Encrypt3DesHex(string plain, string key)
     {
         if (key.Length != 24)

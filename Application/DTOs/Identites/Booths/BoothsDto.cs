@@ -16,6 +16,7 @@ public class BoothDto
     public int RibbonCount { get; set; }
     public int RibbonMax { get; set; }
     public decimal MonthlyRevenue { get; set; }
+    public int BoothPaymentId { get; set; }
 }
 public class BoothBasicInfor
 {

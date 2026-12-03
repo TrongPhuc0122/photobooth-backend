@@ -115,6 +115,12 @@ namespace Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("BoothPaymentId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("BoothPaymentId"));
+
                     b.Property<int>("BranchId")
                         .HasColumnType("int");
 
@@ -134,6 +140,9 @@ namespace Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<int?>("PaymentId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("SettingId")
                         .HasColumnType("int");
 
@@ -142,7 +151,12 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("BoothId");
 
+                    b.HasIndex("BoothPaymentId")
+                        .IsUnique();
+
                     b.HasIndex("BranchId");
+
+                    b.HasIndex("PaymentId");
 
                     b.HasIndex("SettingId");
 
@@ -321,8 +335,11 @@ namespace Infrastructure.Migrations
                     b.Property<decimal>("Amount")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<Guid>("BoothId")
+                    b.Property<Guid?>("BoothId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("BoothPaymentId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
@@ -734,6 +751,10 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Domain.Entities.Payment", null)
+                        .WithMany("Booths")
+                        .HasForeignKey("PaymentId");
+
                     b.HasOne("Domain.Entities.Setting", "Setting")
                         .WithMany("Booths")
                         .HasForeignKey("SettingId")
@@ -774,9 +795,7 @@ namespace Infrastructure.Migrations
                 {
                     b.HasOne("Domain.Entities.Booths", "Booth")
                         .WithMany()
-                        .HasForeignKey("BoothId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("BoothId");
 
                     b.Navigation("Booth");
                 });
@@ -1101,6 +1120,8 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Domain.Entities.Payment", b =>
                 {
+                    b.Navigation("Booths");
+
                     b.Navigation("Notifications");
                 });
 

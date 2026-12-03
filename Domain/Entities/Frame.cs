@@ -12,6 +12,7 @@ public class Frame : BaseEntity
     public string? BranchCode { get; set; }
     public string? Branchname { get; set; } = string.Empty;
     public required string FrameName { get; set; } = string.Empty;
+    
     public required string Subject { get; set; } = string.Empty;
     public required string Background { get; set; } = string.Empty;
     public required string Overlay { get; set; } = string.Empty;

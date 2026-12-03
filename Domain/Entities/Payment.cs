@@ -7,7 +7,7 @@ public class Payment
     [Key]
     public int PaymentId { get; set; }
 
-    public Guid BoothId { get; set; }
+    public int BoothPaymentId { get; set; }
     public Booths? Booth { get; set; }
 
     [MaxLength(50)]
@@ -22,4 +22,5 @@ public class Payment
     public string? qr_rawdata { get; set; }
 
     public ICollection<PaymentNotification> Notifications { get; set; } = new List<PaymentNotification>();
+    public ICollection<Booths> Booths { get; set; } = new List<Booths>();
 }

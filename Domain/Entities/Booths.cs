@@ -10,6 +10,7 @@ namespace Domain.Entities
         public Guid BoothId{ get; set; }
         public string BoothIp{ get; set; } = string.Empty;
         public string BoothName{ get; set; } = string.Empty;
+        public int BoothPaymentId { get; set; }
         public string Brand { get; set; } = string.Empty;
         public int BranchId{ get; set; }
         public int? SettingId { get; set; }

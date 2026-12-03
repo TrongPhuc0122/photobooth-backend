@@ -41,6 +41,7 @@ namespace Infrastructure
             services.AddScoped<IStatusCodeService, StatusCodeService>();
             services.AddScoped<IPaymentService, PaymentService>();
             services.AddHttpClient<IEPAYClientService, EPAYClientService>();
+            services.AddScoped<IPaymentNotificationService, PaymentNotifyServices>();
             return services;
         }
     }

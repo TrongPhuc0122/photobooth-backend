@@ -165,7 +165,8 @@ namespace Application.Services
                     MonthlyRevenue = b.Invoices
                         .Where(i => i.CreatedAt.Month == DateTime.Now.Month &&
                                 i.CreatedAt.Year == DateTime.Now.Year)
-                        .Sum(i => i.Price)
+                        .Sum(i => i.Price),
+                    BoothPaymentId = b.BoothPaymentId
                 });
                 var pagedResult = new PagedResult<BoothDto>(
                     result,

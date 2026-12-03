@@ -1,3 +1,4 @@
+using Application.DTOs.Commons;
 using Application.DTOs.Identites.Payment;
 using Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
@@ -15,10 +16,18 @@ namespace API.Controllers
             _paymentService = paymentService;
         }
 
-        [HttpPost]
-        public async Task<IActionResult> PushAmount([FromBody] CreatePaymentDto dto)
+        [HttpPost("{boothId:guid}")]
+        public async Task<IActionResult> PushAmount(Guid boothId, [FromBody] CreatePaymentDto dto)
         {
-            var result = await _paymentService.CreateAsync(dto);
+            // TODO(SECURITY): boothId đang lấy từ URL để test, client tự khai nên GIẢ MẠO được.
+            // PHẢI thay bằng boothId từ handshake WS (claim/session) trước khi lên production.
+            var result = await _paymentService.CreatePayment(dto, boothId);
+            return ToActionResult(result);
+        }
+        [HttpGet]
+        public IActionResult GetAll([FromQuery] PaymentQueryParameters parameters)
+        {
+            var result = _paymentService.GetAll(parameters);
             return ToActionResult(result);
         }
     }

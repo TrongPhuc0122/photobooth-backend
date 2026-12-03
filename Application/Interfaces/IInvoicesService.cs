@@ -8,7 +8,7 @@ namespace Application.Interfaces
 {
     public interface IInvoiceService : IGenericService<Invoice, InvoiceDto, CreateInvoicesDto, int>
     {
-        Task<ServiceResult<InvoiceDto>> CreateAsync(Guid boothId, CreateInvoicesDto dto);
+        Task<ServiceResult<InvoiceDto>> CreateInvoice(Guid boothId, CreateInvoicesDto dto);
         ServiceResult<PagedResult<InvoiceDto>> GetAll(InvoiceQueryParameters parameters);
         ServiceResult<PagedResult<DetailInvoiceDto>> GetDetailAll(InvoiceQueryParameters parameters);
         ServiceResult<DetailInvoiceDto> GetDetailById(int InvoiceId);

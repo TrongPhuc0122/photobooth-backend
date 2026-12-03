@@ -28,7 +28,7 @@ namespace Application.Services
             _boothRepository = boothRepository;
         }
 
-        public async Task<ServiceResult<InvoiceDto>> CreateAsync(Guid boothId, CreateInvoicesDto dto)
+        public async Task<ServiceResult<InvoiceDto>> CreateInvoice(Guid boothId, CreateInvoicesDto dto)
         {
             var check = CheckExist(boothId);
             if (!check.IsSuccess)
@@ -39,9 +39,12 @@ namespace Application.Services
             if (dto.VoucherCode != null)
             {
                 var status = VoucherStatus(dto.VoucherCode);
-                if (status == UsedStatus.UpComing || status == UsedStatus.Expired)
-                    return ServiceResult<InvoiceDto>.ValidationError("Voucher không hợp lệ");
-
+                if(status == UsedStatus.UpComing)
+                    return ServiceResult<InvoiceDto>.ValidationError("Voucher chưa diễn ra");
+                if(status == UsedStatus.Expired)
+                {
+                    return ServiceResult<InvoiceDto>.ValidationError("Voucher đã hết hạn");
+                }
                 voucher = _voucherRepository.GetSingleByCondition(v => v.VoucherCode == dto.VoucherCode);
                 if (status == UsedStatus.Active)
                 {

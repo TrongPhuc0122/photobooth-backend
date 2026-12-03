@@ -1,3 +1,8 @@
+using System.Diagnostics;
+using System.Linq.Expressions;
+using System.Reflection.Metadata;
+using System.Text.Json;
+using Application.DTOs.Commons;
 using Application.DTOs.Identites.Payment;
 using Application.Interfaces;
 using Application.Interfaces.Commons;
@@ -6,6 +11,7 @@ using AutoMapper;
 using Domain.Entities;
 using Microsoft.Extensions.Options;
 using Shared;
+using Shared.QueryParameter;
 using Shared.Results;
 
 namespace Application.Services;
@@ -13,12 +19,14 @@ namespace Application.Services;
 public class PaymentService : GenericService<Payment, PaymentDto, CreatePaymentDto, int>, IPaymentService
 {
     private readonly IGenericRepository<Booths, Guid> _boothRepository;
+    private readonly IGenericRepository<PaymentNotification, int> _notifyRepositpry;
     private readonly IEPAYClientService _epayClient;
     private readonly EpayOptions _options;
-    Guid BOOTH_ID = new Guid("c4fe7df1-7f24-4f3d-602d-08df42655ea0");
+    const int BOOTH_ID = 1;
     public PaymentService(
         IGenericRepository<Payment, int> repository,
         IGenericRepository<Booths, Guid> boothRepository,
+        IGenericRepository<PaymentNotification, int> notifyRepository,
         IMapper mapper,
         IUnitOfWork unitOfWork,
         IOptions<EpayOptions> options,
@@ -26,52 +34,66 @@ public class PaymentService : GenericService<Payment, PaymentDto, CreatePaymentD
     ) : base(repository, mapper, unitOfWork)
     {
         _boothRepository = boothRepository;
+        _notifyRepositpry = notifyRepository;
         _options = options.Value;
         _epayClient = ePAYClient;
     }
 
-    public override async Task<ServiceResult<PaymentDto>> CreateAsync(CreatePaymentDto dto)
+    public async Task<ServiceResult<PaymentDto>> CreatePayment(CreatePaymentDto dto, Guid BoothId)
     {
+        Payment? payment = null;
         try
         {
-            var payment = new Payment
+            var booth = _boothRepository.GetSingleById(BoothId);
+            if(booth == null)
             {
-                BoothId = BOOTH_ID,
+                return ServiceResult<PaymentDto>.NotFound($"Không tồn tại BoothId = {BoothId}");
+            }
+            var nowVn = PaymentConstants.NowVn();
+            payment = new Payment
+            {
+                BoothPaymentId = BOOTH_ID,
                 Amount = dto.Amount,
-                Status = PaymentStatus.Created
+                Status = PaymentStatus.Created,
+                CreatedAt = nowVn,
             };
             _repository.Add(payment);
             await _unitOfWork.SaveChangesAsync();
 
-            DateTime startDate = DateTime.UtcNow;
-            DateTime endDate = startDate.AddMinutes(15);
+            var vnTimeZone = TimeZoneInfo.FindSystemTimeZoneById("SE Asia Standard Time");
+            DateTime startDate = nowVn;
+            DateTime endDate = nowVn.AddMinutes(15);
+
             var data_regis = new CreateRegisterReqDto
             {
                 map_id = GenRegisterMapId(BOOTH_ID),
                 amount = dto.Amount,
-                start_date = startDate.ToString("yyMMdd_HHmmss"),
-                end_date = endDate.ToString("yyMMdd_HHmmss"),
+                start_date = startDate.ToString("yyyyMMddHHmmss"),
+                end_date = endDate.ToString("yyyyMMddHHmmss"),
                 condition = "03",
                 customer_name = _options.CustomerName,
                 request_id = GenRequestId(_options.MerchantCode, BOOTH_ID),
-                bank_code = "WOORIBANK"
+                bank_code = "BIDV"
             };
 
             var registerResult = await _epayClient.RegisterAsync(data_regis);
 
             if (!registerResult.IsSuccess || registerResult.Data!.response_code != "00")
             {
-                payment.Status = PaymentStatus.Failed;
-                await _unitOfWork.SaveChangesAsync();
+ 
                 return ServiceResult<PaymentDto>.InternalServerError(
-                    registerResult.Data?.message ?? "Đăng ký DC thất bại");
+                    registerResult.Data?.message ?? "Đăng ký DC thất bại 00");
             }
-
+            
             payment.account_no = registerResult.Data.account_no;
             payment.qr_rawdata = registerResult.Data.qr_dataRaw;
             payment.map_id = data_regis.map_id;
             payment.Status = PaymentStatus.Pending;
             await _unitOfWork.SaveChangesAsync();
+
+            Console.WriteLine($"map_id = \"{data_regis.map_id}\"");
+            Console.WriteLine($"account_no = \"{payment.account_no}\"");
+            Console.ReadLine();
 
             var result = new PaymentDto
             {
@@ -79,20 +101,78 @@ public class PaymentService : GenericService<Payment, PaymentDto, CreatePaymentD
                 Status = payment.Status,
                 QR = payment.qr_rawdata
             };
+            
             return ServiceResult<PaymentDto>.Success(result);
         }
         catch(Exception ex)
         {
-            var result = new PaymentDto
+            if(payment != null)
             {
-                Status = PaymentStatus.Failed,
-                QR = ""
-            };
+                payment.Status = PaymentStatus.Failed;
+                if(payment.account_no != null)
+                {
+                    var cancel = new CreateCancelDto
+                    {
+                        map_id = payment.map_id,
+                        request_id = GenRequestId(_options.MerchantCode, BOOTH_ID),
+                        account_no = payment.account_no
+                    };
+                    await _epayClient.CancelAsync(cancel);
+                }
+                await _unitOfWork.SaveChangesAsync();
+            }
             return ServiceResult<PaymentDto>.InternalServerError($"Lỗi tạo payment {ex}");
         }
     }
 
-    private string GenRegisterMapId(Guid boothId)
+    public ServiceResult<PagedResult<PaymentFEDto>> GetAll(PaymentQueryParameters parameters)
+    {
+        try
+        {
+            var genericParams = new GenericQueryParameters
+            {
+                Take = parameters.Take,
+                Index = parameters.Index,
+                PageSize = parameters.PageSize,
+                SortBy = parameters.SortBy,
+                SortDirection = parameters.SortDirection,
+                Search = parameters.Search
+            };
+            Expression<Func<Payment,bool>>? predicate = null;
+            if(parameters.Status.HasValue || parameters.BoothId.HasValue)
+            {
+                predicate = p =>
+                    (!parameters.Status.HasValue || p.Status == parameters.Status.Value) &&
+                    (!parameters.BoothId.HasValue ||  p.Booth!.BoothId == parameters.BoothId.Value);
+            }
+
+            string[] searchProperties = { "Status", "BoothId" };
+            string[] includes = { "Booth" };
+
+            var pagedEntities = _repository.GetPaged(predicate, genericParams, searchProperties, includes);
+            
+            var result = pagedEntities.Items.Select(p => new PaymentFEDto
+            {
+                PaymentId = p.PaymentId,
+                BoothId = p.Booth!.BoothId,
+                BoothPaymentId = p.BoothPaymentId,
+                amount = p.Amount,
+                CreateAt = p.CreatedAt,
+            });
+            var pagedResult = new PagedResult<PaymentFEDto>(
+                result,
+                pagedEntities.TotalCount,
+                pagedEntities.Index,
+                pagedEntities.PageSize
+            );
+            return ServiceResult<PagedResult<PaymentFEDto>>.Success(pagedResult);
+        }
+        catch (Exception ex)
+        {
+            return ServiceResult<PagedResult<PaymentFEDto>>.InternalServerError($"Lỗi truy vấn: {ex.Message}");
+        }
+    }
+    private string GenRegisterMapId(int boothId)
     {
         string mapId = $"{boothId}_{DateTime.Now:yyMMdd_HHmmss}";
 
@@ -104,7 +184,7 @@ public class PaymentService : GenericService<Payment, PaymentDto, CreatePaymentD
 
         return mapId;
     }
-    private string GenRequestId(string merchant_code, Guid boothId)
+    private string GenRequestId(string merchant_code, int boothId)
     {
         string request_id = $"{merchant_code}_{boothId}_{DateTime.Now:HHmmss}";
         if(request_id.Length > 50){
@@ -113,4 +193,5 @@ public class PaymentService : GenericService<Payment, PaymentDto, CreatePaymentD
         }
         return request_id;
     }
+
 }
