@@ -11,11 +11,12 @@ using Application.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 // FE
+var frontendOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-        policy.WithOrigins("http://localhost:4200")
+        policy.WithOrigins(frontendOrigins)
               .AllowAnyHeader()
               .AllowAnyMethod();
     });
@@ -61,8 +62,14 @@ app.UseStaticFiles(new StaticFileOptions
     RequestPath = "/images"
 });
 
+var topicPath = Path.Combine(builder.Environment.ContentRootPath, "Topic");
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(topicPath),
+    RequestPath = "/Topic"
+});
+
 var framePath = Path.Combine(builder.Environment.ContentRootPath, "Frame");
-app.UseCors("AllowFrontEnd");
 app.UseStaticFiles(new StaticFileOptions
 {
     FileProvider = new PhysicalFileProvider(framePath),
@@ -77,7 +84,6 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseCors("AllowFrontend");
 app.UseHttpsRedirection();
 app.MapControllers();
 

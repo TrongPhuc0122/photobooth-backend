@@ -1,0 +1,8 @@
+**/bin/
+**/obj/
+**/*.lscache
+.git/
+.vs/
+.postman/
+postman/
+API/Properties/launchSettings.json
