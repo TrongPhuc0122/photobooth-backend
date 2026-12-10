@@ -120,6 +120,21 @@ builder.Services.AddHttpClient<IEPAYClientService, EPAYClientService>(c =>
 
 var app = builder.Build();
 
+// Tự áp dụng migration EF Core còn thiếu khi khởi động (tắt bằng biến môi trường Database__AutoMigrate=false).
+// Migration lỗi => app dừng luôn, không chạy tiếp với schema sai.
+if (app.Configuration.GetValue("Database:AutoMigrate", true))
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    var pending = db.Database.GetPendingMigrations().ToList();
+    if (pending.Count > 0)
+    {
+        app.Logger.LogInformation("Áp dụng {Count} migration: {Names}", pending.Count, string.Join(", ", pending));
+        db.Database.Migrate();
+        app.Logger.LogInformation("Migration xong");
+    }
+}
+
 if (string.IsNullOrWhiteSpace(app.Configuration[$"{BoothSecurityOptions.Section}:MasterKey"]))
     app.Logger.LogError("Chưa cấu hình BoothSecurity:MasterKey: booth sẽ không cấp secret / kết nối realtime được");
 
