@@ -1,6 +1,7 @@
 using Application.DTOs.Commons;
 using Application.DTOs.Identites;
 using Application.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers
@@ -44,6 +45,7 @@ namespace API.Controllers
             return ToActionResult(result);
         }
 
+        [AllowAnonymous] // TODO(SECURITY): endpoint cho booth, thay bang xac thuc booth (API key) truoc khi len production
         [HttpPost("{boothId:Guid}")]
         public async Task<IActionResult> Create([FromRoute] Guid boothId, [FromBody] CreateInvoicesDto model)
         {

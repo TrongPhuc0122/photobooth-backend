@@ -1,0 +1,104 @@
+$kind: http-request
+name: /api/PaymentNotify
+description: ""
+url: "{{baseUrl}}/api/PaymentNotify"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "amount": 3782.65759077849,
+      "fee": 4580.490321448505,
+      "mapId": "string",
+      "merchantCode": "string",
+      "referenceId": "string",
+      "requestId": "string",
+      "requestTime": "1962-11-22T23:18:05.082Z",
+      "signature": "string",
+      "vaAcc": "string",
+      "vaName": "string",
+      "bankTranTime": "1987-09-19T23:00:12.308Z",
+      "bankCode": "string",
+      "bankName": "string",
+      "remark": "string"
+    }
+  $type: |-
+    {
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "requestTime": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "bankTranTime": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "referenceId": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "mapId": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "amount": {
+          "type": "number",
+          "format": "double"
+        },
+        "signature": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "merchantCode": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "fee": {
+          "type": "number",
+          "format": "double"
+        },
+        "vaName": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "vaAcc": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "bankCode": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "bankName": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "remark": {
+          "type": "string",
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "amount",
+        "fee",
+        "mapId",
+        "merchantCode",
+        "referenceId",
+        "requestId",
+        "requestTime",
+        "signature",
+        "vaAcc",
+        "vaName"
+      ],
+      "additionalProperties": false
+    }
+settings: {}
+examples: ./.resources/-api-PaymentNotify.resources/examples
+order: 1000

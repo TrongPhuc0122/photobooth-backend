@@ -19,6 +19,11 @@ public class Video
     [MaxLength(255)]
     public string VideoPath { get; set; } = string.Empty;
 
+    // Token 96 bit (16 ky tu base64url) trong link/QR cho khach xem/tai video khong can dang nhap.
+    // Null voi video tao truoc khi co token.
+    [MaxLength(16)]
+    public string? AccessToken { get; set; }
+
     [ForeignKey(nameof(BoothId))]
     public virtual Booths? Booth { get; set; }
 }

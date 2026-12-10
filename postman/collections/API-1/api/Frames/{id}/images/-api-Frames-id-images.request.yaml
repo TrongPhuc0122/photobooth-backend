@@ -1,0 +1,29 @@
+$kind: http-request
+name: /api/Frames/:id/images
+description: ""
+url: "{{baseUrl}}/api/Frames/:id/images"
+method: GET
+pathVariables:
+  - key: id
+    value: "6689"
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      }
+body:
+  type: text
+  content: ""
+settings: {}
+examples: ./.resources/-api-Frames-id-images.resources/examples
+order: 1000

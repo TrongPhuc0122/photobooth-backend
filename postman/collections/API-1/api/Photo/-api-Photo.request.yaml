@@ -1,0 +1,31 @@
+$kind: http-request
+name: /api/Photo
+description: ""
+url: "{{baseUrl}}/api/Photo"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "boothId": "9429f3a5-99cf-3cda-d269-4e283ccc9b49",
+      "base64Image": "string"
+    }
+  $type: |-
+    {
+      "type": "object",
+      "properties": {
+        "boothId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "base64Image": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+settings: {}
+examples: ./.resources/-api-Photo.resources/examples
+order: 1000

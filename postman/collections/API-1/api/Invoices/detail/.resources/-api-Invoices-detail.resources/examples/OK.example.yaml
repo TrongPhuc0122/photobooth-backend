@@ -1,0 +1,28 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/Invoices/detail?BoothId=5e53ed21-ae01-478c-315f-14508e35917c&BranchCode=string&FromDate=1989-11-19T17:10:59.890Z&ToDate=1989-11-19T17:10:59.890Z&PaymentMethod=2&VoucherId=6689&BranchId=6689&Take=1797426222&Index=6689&PageSize=6689&SortBy=string&SortDirection=string&Search=string"
+  method: GET
+  queryParams:
+    BoothId: 5e53ed21-ae01-478c-315f-14508e35917c
+    BranchCode: string
+    FromDate: 1989-11-19T17:10:59.890Z
+    ToDate: 1989-11-19T17:10:59.890Z
+    PaymentMethod: "2"
+    VoucherId: "6689"
+    BranchId: "6689"
+    Take: "1797426222"
+    Index: "6689"
+    PageSize: "6689"
+    SortBy: string
+    SortDirection: string
+    Search: string
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  body:
+    type: text
+    content: ""
+order: 1000

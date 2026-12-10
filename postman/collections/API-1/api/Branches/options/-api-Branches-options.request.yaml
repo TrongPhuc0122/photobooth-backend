@@ -1,0 +1,11 @@
+$kind: http-request
+name: /api/Branches/options
+description: ""
+url: "{{baseUrl}}/api/Branches/options"
+method: GET
+body:
+  type: text
+  content: ""
+settings: {}
+examples: ./.resources/-api-Branches-options.resources/examples
+order: 1000

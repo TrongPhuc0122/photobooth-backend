@@ -1,0 +1,51 @@
+$kind: http-request
+name: /api/Setting/:id/push
+description: ""
+url: "{{baseUrl}}/api/Setting/:id/push"
+method: POST
+headers:
+  Content-Type: application/json
+pathVariables:
+  - key: id
+    value: "6689"
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      }
+body:
+  type: json
+  content: |-
+    {
+      "boothIds": [
+        "8b2da384-7b4c-95be-88c3-f0c48eeb1c60",
+        "914e21da-4cbb-0741-21b9-effc36559c96"
+      ]
+    }
+  $type: |-
+    {
+      "type": "object",
+      "properties": {
+        "boothIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+settings: {}
+examples: ./.resources/-api-Setting-id-push.resources/examples
+order: 1000

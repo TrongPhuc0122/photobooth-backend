@@ -1,0 +1,11 @@
+$kind: http-request
+name: /api/DashBoard/today
+description: ""
+url: "{{baseUrl}}/api/DashBoard/today"
+method: GET
+body:
+  type: text
+  content: ""
+settings: {}
+examples: ./.resources/-api-DashBoard-today.resources/examples
+order: 1000

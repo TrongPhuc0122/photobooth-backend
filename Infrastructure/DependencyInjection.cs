@@ -34,14 +34,15 @@ namespace Infrastructure
             services.AddScoped<IVoucherService, VoucherService>();
             services.AddScoped<IDashBoardService, DashBoardService>();
             services.AddScoped<IPhotoServices, PhotoService>();
+            services.AddScoped<IVideoService, VideoService>();
+            services.AddScoped<ISessionService, SessionService>();
             services.AddScoped<IFrameService, FrameService>();
             services.AddScoped<ITopicService, TopicService>();
             services.AddScoped<ISummeryService, SummeryService>();
             services.AddScoped<ISettingService, SettingService>();
-            services.AddScoped<IStatusCodeService, StatusCodeService>();
             services.AddScoped<IPaymentService, PaymentService>();
-            services.AddHttpClient<IEPAYClientService, EPAYClientService>();
             services.AddScoped<IPaymentNotificationService, PaymentNotifyServices>();
+            services.AddScoped<IBoothSecretStore, BoothSecretStore>();
             return services;
         }
     }

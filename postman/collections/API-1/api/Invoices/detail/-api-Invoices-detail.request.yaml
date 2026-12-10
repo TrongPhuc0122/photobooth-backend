@@ -1,0 +1,166 @@
+$kind: http-request
+name: /api/Invoices/detail
+description: ""
+url: "{{baseUrl}}/api/Invoices/detail?BoothId=5e53ed21-ae01-478c-315f-14508e35917c&BranchCode=string&FromDate=1989-11-19T17:10:59.890Z&ToDate=1989-11-19T17:10:59.890Z&PaymentMethod=2&VoucherId=6689&BranchId=6689&Take=1797426222&Index=6689&PageSize=6689&SortBy=string&SortDirection=string&Search=string"
+method: GET
+queryParams:
+  - key: BoothId
+    value: 5e53ed21-ae01-478c-315f-14508e35917c
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      }
+  - key: BranchCode
+    value: string
+    disabled: false
+    description: ""
+    $type: string
+  - key: FromDate
+    value: 1989-11-19T17:10:59.890Z
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+  - key: ToDate
+    value: 1989-11-19T17:10:59.890Z
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+  - key: PaymentMethod
+    value: "2"
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int32",
+            "enum": [
+              0,
+              1,
+              2,
+              3
+            ]
+          }
+        }
+      }
+  - key: VoucherId
+    value: "6689"
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      }
+  - key: BranchId
+    value: "6689"
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      }
+  - key: Take
+    value: "1797426222"
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 2147483647
+          }
+        }
+      }
+  - key: Index
+    value: "6689"
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      }
+  - key: PageSize
+    value: "6689"
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      }
+  - key: SortBy
+    value: string
+    disabled: false
+    description: ""
+    $type: string
+  - key: SortDirection
+    value: string
+    disabled: false
+    description: ""
+    $type: string
+  - key: Search
+    value: string
+    disabled: false
+    description: ""
+    $type: string
+body:
+  type: text
+  content: ""
+settings: {}
+examples: ./.resources/-api-Invoices-detail.resources/examples
+order: 1000

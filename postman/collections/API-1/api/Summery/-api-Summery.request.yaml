@@ -1,0 +1,11 @@
+$kind: http-request
+name: /api/Summery
+description: ""
+url: "{{baseUrl}}/api/Summery"
+method: GET
+body:
+  type: text
+  content: ""
+settings: {}
+examples: ./.resources/-api-Summery.resources/examples
+order: 1000

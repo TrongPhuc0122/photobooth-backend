@@ -1,0 +1,51 @@
+$kind: http-request
+name: /api/Booths/:boothId/error
+description: ""
+url: "{{baseUrl}}/api/Booths/:boothId/error"
+method: POST
+headers:
+  Content-Type: application/json
+pathVariables:
+  - key: boothId
+    value: 5e53ed21-ae01-478c-315f-14508e35917c
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      }
+body:
+  type: json
+  content: |-
+    {
+      "cause": "string",
+      "resolvedBy": "string"
+    }
+  $type: |-
+    {
+      "type": "object",
+      "properties": {
+        "cause": {
+          "type": "string"
+        },
+        "resolvedBy": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "cause"
+      ],
+      "additionalProperties": false
+    }
+settings: {}
+examples: ./.resources/-api-Booths-boothId-error.resources/examples
+order: 1000

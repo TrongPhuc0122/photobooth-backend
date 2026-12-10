@@ -1,0 +1,58 @@
+$kind: http-request
+name: /api/Booths/:boothId/resources/storage
+description: ""
+url: "{{baseUrl}}/api/Booths/:boothId/resources/storage?paperMax=6689&ribbonMax=6689"
+method: PUT
+queryParams:
+  - key: paperMax
+    value: "6689"
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      }
+  - key: ribbonMax
+    value: "6689"
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      }
+pathVariables:
+  - key: boothId
+    value: 5e53ed21-ae01-478c-315f-14508e35917c
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      }
+body:
+  type: text
+  content: ""
+settings: {}
+examples: ./.resources/-api-Booths-boothId-resources-storage.resources/examples
+order: 1000

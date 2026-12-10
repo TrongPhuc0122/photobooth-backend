@@ -1,0 +1,76 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/Setting"
+  method: POST
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "camera": {
+          "ae": "string",
+          "iso": "string",
+          "tv": "string",
+          "av": "string",
+          "exposure": "string",
+          "wb": "string",
+          "metering": "string",
+          "quality": "string",
+          "flash": "string",
+          "afMode": "string",
+          "pictureStyle": "string",
+          "driveMode": "string"
+        },
+        "printer": {
+          "colorCorrection": true,
+          "autoRotate": false,
+          "borderless": true,
+          "halfCut": true,
+          "printerDriverName": "string"
+        },
+        "system": {
+          "default": {
+            "language": "string",
+            "country": "string",
+            "runMode": "string",
+            "server": "string",
+            "serverAddress": "string"
+          },
+          "timer": {
+            "previewSeconds": 3214,
+            "selectScreenSeconds": 8563,
+            "selectPhotoSeconds": 8852,
+            "paymentWaitSeconds": 4692,
+            "errorScreenSeconds": 1341,
+            "selectFilterSeconds": 6763,
+            "paymentMethodSeconds": 1928,
+            "unitPricePaymentSeconds": 3391,
+            "selectVoucherSeconds": 4442,
+            "printWaitSeconds": 4177
+          },
+          "capture": {
+            "totalShots": 5462,
+            "autoCaptureCountdown": 9452,
+            "shotsFor4Cut": 754,
+            "shotsFor8Cut": 1538,
+            "maxThumbnails": 730,
+            "evfGcIntervalSeconds": 2185,
+            "evfOffMs": 9935
+          },
+          "audio": {
+            "voiceGuide": false,
+            "backgroundMusic": true,
+            "volume": 2321,
+            "printBackgroundMusic": true
+          }
+        },
+        "updateAt": "1994-07-26T10:10:25.436Z"
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  body:
+    type: text
+    content: ""
+order: 1000

@@ -1,6 +1,7 @@
 using Application.DTOs.Commons;
 using Application.DTOs.Identites.Payment;
 using Application.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers
@@ -16,6 +17,7 @@ namespace API.Controllers
             _paymentService = paymentService;
         }
 
+        [AllowAnonymous] // TODO(SECURITY): endpoint cho booth, thay bang xac thuc booth (API key) truoc khi len production
         [HttpPost("{boothId:guid}")]
         public async Task<IActionResult> PushAmount(Guid boothId, [FromBody] CreatePaymentDto dto)
         {

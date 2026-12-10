@@ -1,0 +1,32 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/PaymentNotify"
+  method: POST
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "amount": 3782.65759077849,
+        "fee": 4580.490321448505,
+        "mapId": "string",
+        "merchantCode": "string",
+        "referenceId": "string",
+        "requestId": "string",
+        "requestTime": "1962-11-22T23:18:05.082Z",
+        "signature": "string",
+        "vaAcc": "string",
+        "vaName": "string",
+        "bankTranTime": "1987-09-19T23:00:12.308Z",
+        "bankCode": "string",
+        "bankName": "string",
+        "remark": "string"
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  body:
+    type: text
+    content: ""
+order: 1000

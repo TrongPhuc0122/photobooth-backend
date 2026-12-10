@@ -1,0 +1,11 @@
+$kind: http-request
+name: /api/Topics/options
+description: ""
+url: "{{baseUrl}}/api/Topics/options"
+method: GET
+body:
+  type: text
+  content: ""
+settings: {}
+examples: ./.resources/-api-Topics-options.resources/examples
+order: 1000

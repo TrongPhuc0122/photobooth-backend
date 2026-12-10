@@ -1,0 +1,11 @@
+$kind: http-request
+name: /api/Auth/Me
+description: ""
+url: http://localhost:5092/api/Auth/Me
+method: GET
+body:
+  type: text
+  content: ""
+settings: {}
+examples: ./.resources/-api-Auth-Me.resources/examples
+order: 1000

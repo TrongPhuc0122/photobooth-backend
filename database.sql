@@ -1,4 +1,12 @@
-﻿GO
+﻿IF OBJECT_ID(N'[__EFMigrationsHistory]') IS NULL
+BEGIN
+    CREATE TABLE [__EFMigrationsHistory] (
+        [MigrationId] nvarchar(150) NOT NULL,
+        [ProductVersion] nvarchar(32) NOT NULL,
+        CONSTRAINT [PK___EFMigrationsHistory] PRIMARY KEY ([MigrationId])
+    );
+END;
+GO
 
 BEGIN TRANSACTION;
 CREATE TABLE [Branches] (
@@ -301,6 +309,67 @@ ALTER TABLE [Payments] ADD CONSTRAINT [FK_Payments_Booths_BoothId] FOREIGN KEY (
 
 INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
 VALUES (N'20261119141139_BoothPaymentIdField1', N'10.0.5');
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+VALUES (N'20261121103105_Payment3', N'10.0.5');
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+ALTER TABLE [Booths] ADD [PaymentId] int NULL;
+
+CREATE INDEX [IX_Booths_PaymentId] ON [Booths] ([PaymentId]);
+
+ALTER TABLE [Booths] ADD CONSTRAINT [FK_Booths_Payments_PaymentId] FOREIGN KEY ([PaymentId]) REFERENCES [Payments] ([PaymentId]);
+
+INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+VALUES (N'20261123074704_Payment5', N'10.0.5');
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+CREATE TABLE [BoothHardwares] (
+    [BoothHardwareId] int NOT NULL IDENTITY,
+    [BoothId] uniqueidentifier NOT NULL,
+    [CameraCode] nvarchar(12) NOT NULL,
+    [NetworkCode] nvarchar(13) NOT NULL,
+    [ApiCode] nvarchar(9) NOT NULL,
+    [PrinterCode] nvarchar(13) NOT NULL,
+    [VoucherCode] nvarchar(13) NOT NULL,
+    [PhotoCode] nvarchar(11) NOT NULL,
+    [VideoCode] nvarchar(11) NOT NULL,
+    [UploadCode] nvarchar(12) NOT NULL,
+    [InvoiceCode] nvarchar(13) NOT NULL,
+    [SystemCode] nvarchar(12) NOT NULL,
+    [CreatedAt] datetime2 NOT NULL,
+    CONSTRAINT [PK_BoothHardwares] PRIMARY KEY ([BoothHardwareId]),
+    CONSTRAINT [FK_BoothHardwares_Booths_BoothId] FOREIGN KEY ([BoothId]) REFERENCES [Booths] ([BoothId]) ON DELETE CASCADE
+);
+
+CREATE UNIQUE INDEX [IX_BoothHardwares_BoothId] ON [BoothHardwares] ([BoothId]);
+
+INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+VALUES (N'20261205035010_EWC', N'10.0.5');
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+VALUES (N'20261205035241_Auth', N'10.0.5');
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+VALUES (N'20261205040736_Auth_2', N'10.0.5');
 
 COMMIT;
 GO

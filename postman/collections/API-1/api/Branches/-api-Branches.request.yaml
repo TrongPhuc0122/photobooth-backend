@@ -1,0 +1,106 @@
+$kind: http-request
+name: /api/Branches
+description: ""
+url: "{{baseUrl}}/api/Branches?Status=2&BoothId=5e53ed21-ae01-478c-315f-14508e35917c&Take=1797426222&Index=6689&PageSize=6689&SortBy=string&SortDirection=string&Search=string"
+method: GET
+queryParams:
+  - key: Status
+    value: "2"
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int32",
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ]
+          }
+        }
+      }
+  - key: BoothId
+    value: 5e53ed21-ae01-478c-315f-14508e35917c
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      }
+  - key: Take
+    value: "1797426222"
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 2147483647
+          }
+        }
+      }
+  - key: Index
+    value: "6689"
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      }
+  - key: PageSize
+    value: "6689"
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      }
+  - key: SortBy
+    value: string
+    disabled: false
+    description: ""
+    $type: string
+  - key: SortDirection
+    value: string
+    disabled: false
+    description: ""
+    $type: string
+  - key: Search
+    value: string
+    disabled: false
+    description: ""
+    $type: string
+body:
+  type: text
+  content: ""
+settings: {}
+examples: ./.resources/-api-Branches.resources/examples
+order: 1000

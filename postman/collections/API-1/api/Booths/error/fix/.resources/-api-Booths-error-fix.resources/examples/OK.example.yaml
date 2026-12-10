@@ -1,0 +1,17 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/Booths/error/fix?boothId=5e53ed21-ae01-478c-315f-14508e35917c&cause=string"
+  method: PUT
+  queryParams:
+    boothId: 5e53ed21-ae01-478c-315f-14508e35917c
+    cause: string
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  body:
+    type: text
+    content: ""
+order: 1000

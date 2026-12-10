@@ -1,0 +1,53 @@
+$kind: http-request
+name: /api/Branches
+description: ""
+url: "{{baseUrl}}/api/Branches"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "address": "string",
+      "branchCode": "string",
+      "branchName": "string",
+      "managerName": "string",
+      "phoneNumber": "string",
+      "creator": "string"
+    }
+  $type: |-
+    {
+      "type": "object",
+      "properties": {
+        "branchName": {
+          "type": "string"
+        },
+        "branchCode": {
+          "type": "string"
+        },
+        "managerName": {
+          "type": "string"
+        },
+        "creator": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        },
+        "phoneNumber": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "address",
+        "branchCode",
+        "branchName",
+        "managerName",
+        "phoneNumber"
+      ],
+      "additionalProperties": false
+    }
+settings: {}
+examples: ./.resources/-api-Branches-1.resources/examples
+order: 2000

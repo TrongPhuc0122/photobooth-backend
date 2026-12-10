@@ -1,0 +1,28 @@
+$kind: http-request
+name: /api/Vouchers/code/:voucherCode
+description: ""
+url: "{{baseUrl}}/api/Vouchers/code/:voucherCode"
+method: GET
+pathVariables:
+  - key: voucherCode
+    value: string
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      }
+body:
+  type: text
+  content: ""
+settings: {}
+examples: ./.resources/-api-Vouchers-code-voucherCode.resources/examples
+order: 1000

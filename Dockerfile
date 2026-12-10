@@ -4,6 +4,7 @@ WORKDIR /src
 COPY ["API/API.csproj", "API/"]
 COPY ["Application/Application.csproj", "Application/"]
 COPY ["Domain/Domain.csproj", "Domain/"]
+COPY ["Domain/Entities/Codes/CodeGen.csproj", "Domain/Entities/Codes/"]
 COPY ["Infrastructure/Infrastructure.csproj", "Infrastructure/"]
 COPY ["Shared/Shared.csproj", "Shared/"]
 RUN dotnet restore "API/API.csproj"

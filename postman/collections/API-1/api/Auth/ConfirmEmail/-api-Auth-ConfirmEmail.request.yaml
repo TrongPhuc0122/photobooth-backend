@@ -1,0 +1,30 @@
+$kind: http-request
+name: /api/Auth/ConfirmEmail
+description: ""
+url: "{{baseUrl}}/api/Auth/ConfirmEmail"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "string",
+      "token": "string"
+    }
+  $type: |-
+    {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string"
+        },
+        "token": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+settings: {}
+examples: ./.resources/-api-Auth-ConfirmEmail.resources/examples
+order: 1000

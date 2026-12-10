@@ -1,0 +1,70 @@
+$kind: http-request
+name: /api/Vouchers
+description: ""
+url: "{{baseUrl}}/api/Vouchers"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "creator": "string",
+      "discountPercent": 1040.7255534245908,
+      "purpose": "string",
+      "startDate": "2014-11-04T11:33:39.913Z",
+      "voucherCode": "string",
+      "branchCode": "string",
+      "endDate": "1960-10-29T20:48:09.248Z",
+      "usageLimit": 7739,
+      "usageCount": 1713
+    }
+  $type: |-
+    {
+      "type": "object",
+      "properties": {
+        "branchCode": {
+          "type": "string"
+        },
+        "voucherCode": {
+          "type": "string"
+        },
+        "discountPercent": {
+          "type": "number",
+          "format": "float"
+        },
+        "purpose": {
+          "type": "string"
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "usageLimit": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "usageCount": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "creator": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "creator",
+        "discountPercent",
+        "purpose",
+        "startDate",
+        "voucherCode"
+      ],
+      "additionalProperties": false
+    }
+settings: {}
+examples: ./.resources/-api-Vouchers-1.resources/examples
+order: 2000

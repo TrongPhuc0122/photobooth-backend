@@ -1,4 +1,4 @@
-version=2.3
+version=2.4
 
 # This file caches language service data to improve the performance of C# Dev Kit.
 # It is not intended for manual editing. It can safely be deleted and will be
@@ -17,6 +17,7 @@ lastDtbSucceeded
 AssemblyName=Domain
 BaseIntermediateOutputPath=obj/
 BaseOutputPath=bin/
+CompilerGeneratedFilesOutputPath=Entities/Codes/Generated
 DebugSymbols=true
 HotReloadBrowserToolsEnabled=false
 IntermediateOutputPath=obj/Debug/net10.0/
@@ -48,6 +49,7 @@ TemporaryDependencyNodeTargetIdentifier=net10.0
 /debug+
 /debug:portable
 /filealign:512
+/generatedfilesout:Entities/Codes/Generated
 /optimize-
 /out:obj/Debug/net10.0/Domain.dll
 /refout:obj/Debug/net10.0/refint/Domain.dll
@@ -63,19 +65,28 @@ Entities/
  Commons/
   BaseEntity.cs
   IAuditableEntity.cs
+ Identity/
+  ApplicationRole.cs
+  ApplicationUser.cs
+  Permission.cs
+  RefreshToken.cs
+  RolePermission.cs
+  UserRole.cs
  BoothError.cs
+ BoothHardware.cs
  BoothHealth.cs
  BoothResources.cs
  Booths.cs
  Branch.cs
+ CaptureSession.cs
  Frame.cs
  Invoice.cs
  Payment.cs
  PaymentNotification.cs
  Photo.cs
+ SessionFile.cs
  Setting.cs
  SettingLog.cs
- StatusCode.cs
  Topic.cs
  TopicsFrames.cs
  Video.cs
@@ -89,6 +100,23 @@ obj/Debug/net10.0/
 Microsoft.AspNetCore.App.Ref
 Microsoft.NETCore.App.Ref
 
+[frameworkAnalyzerReferences]
+interceptorsNamespaces=Microsoft.Extensions.Validation.Generated
+frameworkPacks=Microsoft.AspNetCore.App.Ref;Microsoft.NETCore.App.Ref
+Microsoft.AspNetCore.App.Ref/Microsoft.AspNetCore.App.Analyzers.dll
+Microsoft.AspNetCore.App.Ref/Microsoft.AspNetCore.App.CodeFixes.dll
+Microsoft.AspNetCore.App.Ref/Microsoft.AspNetCore.App.SourceGenerators.dll
+Microsoft.AspNetCore.App.Ref/Microsoft.AspNetCore.Components.Analyzers.dll
+Microsoft.AspNetCore.App.Ref/Microsoft.Extensions.Logging.Generators.dll
+Microsoft.AspNetCore.App.Ref/Microsoft.Extensions.Options.SourceGeneration.dll
+Microsoft.AspNetCore.App.Ref/Microsoft.Extensions.Validation.ValidationsGenerator.dll
+Microsoft.NETCore.App.Ref/Microsoft.Interop.ComInterfaceGenerator.dll
+Microsoft.NETCore.App.Ref/Microsoft.Interop.JavaScript.JSImportGenerator.dll
+Microsoft.NETCore.App.Ref/Microsoft.Interop.LibraryImportGenerator.dll
+Microsoft.NETCore.App.Ref/Microsoft.Interop.SourceGeneration.dll
+Microsoft.NETCore.App.Ref/System.Text.Json.SourceGeneration.dll
+Microsoft.NETCore.App.Ref/System.Text.RegularExpressions.Generator.dll
+
 [metadataReferences]
 ../Shared/obj/Debug/net10.0/ref/Shared.dll
 
@@ -96,6 +124,7 @@ Microsoft.NETCore.App.Ref
 <NETSDK>/Sdks/Microsoft.NET.Sdk/analyzers/
  Microsoft.CodeAnalysis.CSharp.NetAnalyzers.dll
  Microsoft.CodeAnalysis.NetAnalyzers.dll
+Entities/Codes/bin/Debug/netstandard2.0/CodeGen.dll
 
 [sdkAnalyzerConfigPolicy]
 Microsoft.NET.Sdk/analyzers
@@ -103,8 +132,13 @@ Microsoft.NET.Sdk/analyzers
 [analyzerConfigFiles]
 obj/Debug/net10.0/Domain.GeneratedMSBuildEditorConfig.editorconfig
 
+[additionalFiles]
+Entities/Codes/status_code.json
+
 [projectReferences]
 ../Shared/Shared.csproj
+Entities/Codes/CodeGen.csproj
+ @ReferenceOutputAssembly=false
 
 [capabilities]
 NativeAOT

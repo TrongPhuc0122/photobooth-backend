@@ -1,0 +1,105 @@
+$kind: http-request
+name: /api/Frames
+description: ""
+url: "{{baseUrl}}/api/Frames?BranchId=6689&Take=1797426222&Index=6689&PageSize=6689&SortBy=string&SortDirection=string&Search=string&layoutType=1"
+method: GET
+queryParams:
+  - key: BranchId
+    value: "6689"
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      }
+  - key: Take
+    value: "1797426222"
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 2147483647
+          }
+        }
+      }
+  - key: Index
+    value: "6689"
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      }
+  - key: PageSize
+    value: "6689"
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      }
+  - key: SortBy
+    value: string
+    disabled: false
+    description: ""
+    $type: string
+  - key: SortDirection
+    value: string
+    disabled: false
+    description: ""
+    $type: string
+  - key: Search
+    value: string
+    disabled: false
+    description: ""
+    $type: string
+  - key: layoutType
+    value: "1"
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int32",
+            "enum": [
+              1,
+              2,
+              3,
+              4
+            ]
+          }
+        }
+      }
+body:
+  type: text
+  content: ""
+settings: {}
+examples: ./.resources/-api-Frames.resources/examples
+order: 1000

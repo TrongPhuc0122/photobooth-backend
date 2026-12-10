@@ -1,0 +1,28 @@
+$kind: http-request
+name: /api/Accounts/:id
+description: ""
+url: "{{baseUrl}}/api/Accounts/:id"
+method: DELETE
+pathVariables:
+  - key: id
+    value: string
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      }
+body:
+  type: text
+  content: ""
+settings: {}
+examples: ./.resources/-api-Accounts-id.resources/examples
+order: 1000

@@ -1,0 +1,34 @@
+$kind: http-request
+name: /api/Auth/UpdateProfile
+description: ""
+url: "{{baseUrl}}/api/Auth/UpdateProfile"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "fullName": "string",
+      "email": "string",
+      "twoFactorEnabled": true
+    }
+  $type: |-
+    {
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "twoFactorEnabled": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    }
+settings: {}
+examples: ./.resources/-api-Auth-UpdateProfile.resources/examples
+order: 1000

@@ -1,6 +1,7 @@
 using Application.DTOs.Commons;
 using Application.Interfaces;
 using Application.DTOs.Identites;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Shared;
@@ -19,18 +20,21 @@ namespace API.Controllers
             _frameService = frameService;
         }
 
+        [AllowAnonymous] // TODO(SECURITY): endpoint cho booth, thay bang xac thuc booth (API key) truoc khi len production
         [HttpGet]
         public IActionResult GetAll([FromQuery] CommonQueryParameters parameters, LayoutType layoutType = LayoutType.All)
         {
             var result = _frameService.GetAll(parameters, layoutType);
             return ToActionResult(result);
         }
+        [AllowAnonymous] // TODO(SECURITY): endpoint cho booth, thay bang xac thuc booth (API key) truoc khi len production
         [HttpGet("{frameId:int}")]
         public IActionResult GetById([FromRoute] int frameId)
         {
             var result =  _frameService.GetById(frameId);
             return ToActionResult(result);
         }
+        [AllowAnonymous] // TODO(SECURITY): endpoint cho booth, thay bang xac thuc booth (API key) truoc khi len production
         [HttpGet("{id:int}/images")]
         public async Task<IActionResult> GetImages(int id)
         {
@@ -49,6 +53,7 @@ namespace API.Controllers
             await content.CopyToAsync(Response.Body);
             return new EmptyResult();
         }
+        [AllowAnonymous] // TODO(SECURITY): endpoint cho booth, thay bang xac thuc booth (API key) truoc khi len production
         [HttpGet("metadata")]
         public IActionResult GetFrameMetadata([FromQuery] CommonQueryParameters parameters, LayoutType layoutType = LayoutType.All)
         {

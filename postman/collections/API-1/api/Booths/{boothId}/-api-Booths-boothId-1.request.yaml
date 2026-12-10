@@ -1,0 +1,66 @@
+$kind: http-request
+name: /api/Booths/:boothId
+description: ""
+url: "{{baseUrl}}/api/Booths/:boothId"
+method: PUT
+headers:
+  Content-Type: application/json
+pathVariables:
+  - key: boothId
+    value: 5e53ed21-ae01-478c-315f-14508e35917c
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      }
+body:
+  type: json
+  content: |-
+    {
+      "boothIp": "string",
+      "boothName": "string",
+      "branchCode": "string",
+      "brand": "string",
+      "creator": "string"
+    }
+  $type: |-
+    {
+      "type": "object",
+      "properties": {
+        "branchCode": {
+          "type": "string"
+        },
+        "boothName": {
+          "type": "string"
+        },
+        "boothIp": {
+          "type": "string"
+        },
+        "brand": {
+          "type": "string"
+        },
+        "creator": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "boothIp",
+        "boothName",
+        "branchCode",
+        "brand"
+      ],
+      "additionalProperties": false
+    }
+settings: {}
+examples: ./.resources/-api-Booths-boothId-1.resources/examples
+order: 3000

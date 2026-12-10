@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Báo cáo lỗi photobooth</title>
+<meta name="claude:search" content="Báo cáo rà soát toàn bộ backend ASP.NET Core của hệ thống photobooth: sơ đồ khối kiến trúc và các lỗi tiềm ẩn mức P0, P1, P2. Trang mở đầu bằng bảng ô tổng hợp trạng thái từng lỗi (đã sửa hoặc còn mở), sau đó là sơ đồ các tầng, bảng tóm tắt và thẻ chi tiết từng lỗi với file, kịch bản hỏng và cách sửa. Giống một bug report hay security review dạng trang web.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap&subset=vietnamese" rel="stylesheet">
+<style>
+/* VOICE work: một bản bug report kỹ thuật gửi đồng nghiệp, gọn và chính xác
+   IDEA bảng kiểm lỗi in ra dán tường: mỗi lỗi là một ô, tô màu khi đã xử lý
+   PICTURE lưới 18 ô P0/P1, ô bạc hà = đã sửa trong working tree, ô viền đen = còn mở
+   COLOUR trắng/đen + một mảng bạc hà #b8f5d0; ban đêm nền đen, bạc hà làm mực
+   TYPE Space Grotesk 700 cho tiêu đề và số + Inter cho chữ
+   LAYOUT laptop: mảng bạc hà giữ con số bên trái, lưới ô bên phải; điện thoại: xếp chồng */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0d0d);--ink:light-dark(#111111,#f2f2f2);--mute:light-dark(#555555,#a8a8a8);--rule:light-dark(#dcdcdc,#2c2c2c);--mint:#b8f5d0;--mintInk:#0b3d24;--panel:light-dark(#f5f5f5,#171717);--hot:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,4.2vw,48px);text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:14px}
+h3{font-size:20px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:inherit}
+code{font:14px/1.4 ui-monospace,Consolas,monospace;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.first{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);border-bottom:1px solid var(--rule)}
+.field{background:var(--mint);color:var(--mintInk);padding:clamp(28px,4vw,56px) max(4vw,16px);display:flex;flex-direction:column;justify-content:space-between;gap:28px}
+.field h1{color:var(--mintInk)}
+.field .lead{font-size:17px;max-width:46ch}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border-top:1px solid #0b3d2433;padding-top:18px}
+.num{font-size:clamp(40px,5vw,64px);font-weight:700}
+.figs small{display:block;font-size:14px;line-height:1.3}
+.board{padding:clamp(28px,4vw,56px) max(4vw,16px);display:flex;flex-direction:column;gap:22px}
+.rowlab{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14px;color:var(--mute);margin-bottom:8px}
+.rowlab b{font:700 18px "Space Grotesk",sans-serif;color:var(--ink)}
+.cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.cell{display:flex;flex-direction:column;gap:4px;min-height:92px;padding:10px 12px;border:1.5px solid var(--ink);border-radius:6px;text-decoration:none;color:var(--ink);transition:transform .15s}
+.cell:hover,.cell:focus-visible{transform:translateY(-2px);outline:none;box-shadow:0 0 0 2px var(--ink)}
+.cell .id{font:700 15px "Space Grotesk",sans-serif}
+.cell .t{font-size:14px;line-height:1.3}
+.cell.fixed{background:var(--mint);border-color:var(--mint);color:var(--mintInk)}
+.cell.part{background:linear-gradient(135deg,var(--mint) 50%,transparent 50%)}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mute)}
+.key span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px;border:1.5px solid var(--ink)}
+.key .k1::before{background:var(--mint);border-color:var(--mint)}
+.key .k3::before{background:linear-gradient(135deg,var(--mint) 50%,transparent 50%)}
+.arch{display:flex;flex-direction:column}
+.ext,.boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.layer{border:1.5px solid var(--ink);border-radius:10px;padding:14px 16px 16px}
+.layer h3{font-size:16px;margin-bottom:10px}
+.box{border-radius:6px;padding:10px 12px;background:var(--mint);color:var(--mintInk);display:flex;flex-direction:column;gap:2px}
+.box b{font:700 15px "Space Grotesk",sans-serif}
+.box span{font-size:14px;line-height:1.35}
+.box.e{background:transparent;color:var(--ink);border:1.5px dashed var(--mute)}
+.arrow{height:28px;position:relative}
+.arrow::after{content:"";position:absolute;left:50%;top:4px;bottom:8px;border-left:1.5px solid var(--ink)}
+.arrow::before{content:"";position:absolute;left:calc(50% - 5px);bottom:3px;border:5px solid transparent;border-top-color:var(--ink);border-bottom:0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;font-size:14px;color:var(--mute);border-bottom:1.5px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--rule);padding:10px;vertical-align:top}
+td.nw{white-space:nowrap}
+.tag{display:inline-block;font:600 13px Inter,sans-serif;padding:2px 8px;border-radius:99px;white-space:nowrap;border:1.5px solid var(--ink)}
+.tag.ok{background:var(--mint);border-color:var(--mint);color:var(--mintInk)}
+.tag.p0{border-color:var(--hot);color:var(--hot)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{border:1px solid var(--rule);border-radius:8px;padding:18px 20px;background:var(--bg)}
+.card header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
+.card dl{margin:0;display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:6px 12px;font-size:15px}
+.card dt{color:var(--mute)}
+.card dd{margin:0}
+.card:target{box-shadow:0 0 0 3px var(--mint)}
+.todo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 32px;padding:0;margin:0;list-style:none}
+.todo li{border-top:1.5px solid var(--ink);padding-top:10px}
+.todo b{display:block;font-family:"Space Grotesk",sans-serif;font-size:17px}
+.note{font-size:14px;color:var(--mute)}
+@media(max-width:900px){.first{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.ext,.boxes{grid-template-columns:minmax(0,1fr)}.todo{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(3,minmax(0,1fr))}.cells{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.card dl{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.cell{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section class="first">
+  <div class="field">
+    <div>
+      <h1>24 lỗi tiềm ẩn: 8 lỗi P0 đã sửa trong code, 16 lỗi P1 và P2 còn mở</h1>
+      <p class="lead" style="margin-top:16px">Rà soát backend photobooth (ASP.NET Core, net10). P0 gây mất tiền, treo request hoặc lộ dữ liệu; P1 là lỗi logic hoặc crash; P2 là hiệu năng và vận hành. Hai lỗi P0 (huỷ VA, xác thực booth) còn việc cấu hình. Các bản sửa P0 đã build thành công (0 lỗi) nhưng chưa được commit, chưa chạy migration và chưa test lúc chạy.</p>
+    </div>
+    <div class="figs">
+      <div><span class="num">24</span><small>lỗi P0, P1, P2</small></div>
+      <div><span class="num">8</span><small>P0 đã sửa, chưa commit</small></div>
+      <div><span class="num">16</span><small>P1 + P2 còn mở</small></div>
+    </div>
+  </div>
+  <div class="board" aria-label="Bảng trạng thái lỗi">
+    <div id="board"></div>
+    <div class="key"><span class="k1">Đã sửa</span><span class="k3">Sửa một phần</span><span class="k2">Còn mở</span></div>
+  </div>
+</section>
+
+<section class="band" id="kien-truc"><div class="wrap">
+  <h2>Kiến trúc: 4 tầng, request đi từ trên xuống</h2>
+  <p class="note">Clean architecture gồm API → Application → Infrastructure, cộng hai project Domain (entity) và Shared (hằng số, kết quả, extension). Có một chỗ lệch: Photo, Frame và Video service ghi file thẳng xuống đĩa, không đi qua Infrastructure.</p>
+  <div class="arch">
+    <div class="ext"><div class="box e"><b>Booth kiosk</b><span>Heartbeat, ảnh, thanh toán</span></div><div class="box e"><b>Admin web</b><span>Angular, localhost:4200</span></div><div class="box e"><b>EPAY gateway</b><span>Webhook báo thanh toán</span></div></div>
+    <div class="arrow" aria-hidden="true"></div>
+    <div class="layer"><h3>API layer</h3><div class="boxes"><div class="box"><b>Middleware</b><span>CORS, static files, JWT, fallback policy</span></div><div class="box"><b>Controllers</b><span>REST controller, BaseController map ServiceResult sang HTTP</span></div><div class="box"><b>BoothMonitorWorker</b><span>60 giây/lần cập nhật trạng thái booth, chi nhánh</span></div></div></div>
+    <div class="arrow" aria-hidden="true"></div>
+    <div class="layer"><h3>Application layer</h3><div class="boxes"><div class="box"><b>Business services</b><span>Booth, Branch, Invoice, Voucher, Frame, Topic, Photo, Video, Dashboard, Setting</span></div><div class="box"><b>Identity services</b><span>Auth, JWT, Account, Role, Permission</span></div><div class="box"><b>Payment + EPAYClientService</b><span>Đăng ký VA (3DES), webhook RSA</span></div></div></div>
+    <div class="arrow" aria-hidden="true"></div>
+    <div class="layer"><h3>Infrastructure layer</h3><div class="boxes"><div class="box"><b>GenericRepository + UnitOfWork</b><span>Lọc, tìm kiếm, sắp xếp, phân trang động</span></div><div class="box"><b>AppDbContext</b><span>EF Core + ASP.NET Identity, soft-delete filter</span></div><div class="box"><b>MemoryCacheService</b><span>Cache quyền, query user</span></div></div></div>
+    <div class="arrow" aria-hidden="true"></div>
+    <div class="ext"><div class="box e"><b>SQL Server</b><span>Photobooth DB</span></div><div class="box e"><b>File system</b><span>Images, Frame, Video</span></div><div class="box e"><b>EPAY VA API</b><span>Đăng ký, huỷ VA</span></div></div>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap">
+  <h2>Tóm tắt</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>Mã</th><th>Lỗi</th><th>Vị trí</th><th>Trạng thái</th></tr></thead><tbody id="tbl"></tbody></table></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>P0: mất tiền, treo server, lộ dữ liệu</h2>
+  <p class="note">Mỗi thẻ gồm vị trí lỗi, cách nó gây hỏng và phần đã sửa.</p>
+  <div class="cards" id="p0"></div>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap">
+  <h2>P1: lỗi logic hoặc crash, chưa sửa</h2>
+  <p class="note">Mỗi thẻ gồm vị trí lỗi, cách nó gây hỏng và cách sửa đề xuất.</p>
+  <div class="cards" id="p1"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>P2: hiệu năng và vận hành, chưa sửa</h2>
+  <p class="note">Chưa làm sai dữ liệu ngay, nhưng sẽ chậm, tốn RAM hoặc khó vận hành khi số booth và hoá đơn tăng.</p>
+  <div class="cards" id="p2"></div>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap">
+  <h2>Việc cần làm trước khi các bản sửa P0 có hiệu lực</h2>
+  <ul class="todo">
+    <li><b>Chạy migration UniqueEpayReferenceId</b>Tạo unique index cho <code>PaymentNotifications.ReferenceId</code>. Nếu DB đang có ReferenceId trùng thì phải dọn trước, nếu không migration sẽ lỗi.</li>
+    <li><b>Điền Epay:CancelPcode</b>Lấy pcode huỷ VA từ tài liệu EPAY. Khi còn để trống, hệ thống sẽ không gửi lệnh huỷ (trước đây gửi nhầm 9000, tức lệnh đăng ký).</li>
+    <li><b>Cập nhật frontend admin gửi JWT</b>Giờ mọi API đều cần đăng nhập, chỉ trừ Login/Refresh, webhook EPAY và các endpoint dành cho booth.</li>
+    <li><b>Xác thực booth bằng API key</b>Các endpoint của booth đang tạm để <code>[AllowAnonymous]</code> kèm TODO. Cần thay bằng API key riêng cho từng booth trước khi lên production.</li>
+    <li><b>Tạo tài khoản đầu tiên</b><code>POST /api/Auth/Register</code> chỉ chạy được khi DB chưa có user nào; user đó sẽ thành Admin. Từ user thứ hai trở đi, tạo qua <code>POST /api/Accounts</code>.</li>
+    <li><b>Khởi động lại API và test thủ công</b>Lúc build, API đang chạy (process 1704) nên tôi build ra thư mục tạm. Chưa có test tự động nào được chạy.</li>
+  </ul>
+</div></section>
+
+<script>
+{
+const D=[
+{id:"P0-1",s:"fixed",t:"Console.ReadLine() làm treo request thanh toán",f:"Application/Services/PaymentService.cs",why:"Khi chạy bằng console (dotnet run), mỗi request POST /api/Payment đứng chờ ai đó bấm Enter, nên booth không nhận được mã QR.",fix:"Xoá ReadLine/WriteLine và ghi log bằng ILogger. Lỗi trả về client không còn kèm stack trace."},
+{id:"P0-2",s:"fixed",t:"Webhook EPAY không kiểm tra số tiền và trạng thái",f:"Application/Services/PaymentNofitiService.cs",why:"Khách chuyển thiếu tiền vẫn được đánh dấu Paid (mã 125 có khai báo nhưng không dùng). Payment đã Paid hoặc Failed vẫn nhận notify mới.",fix:"Trả 125 khi Amount không khớp; trả 11 khi payment không ở trạng thái Pending."},
+{id:"P0-3",s:"fixed",t:"Webhook trả 500 thay vì mã lỗi EPAY, notify trùng lọt qua",f:"PaymentNofitiService.cs, ApplicationDbContext.cs",why:"Repository ném KeyNotFoundException nên đoạn trả mã 11 không bao giờ chạy tới. Chữ ký sai định dạng base64 gây FormatException thay vì trả 103. Hai notify cùng ReferenceId đến song song đều qua được bước kiểm tra trùng.",fix:"Kiểm tra chữ ký trước khi đọc DB (sai định dạng hoặc thiếu PublicKey thì trả 103). Bắt KeyNotFound để trả 11. Thêm unique index ReferenceId (migration UniqueEpayReferenceId), lỗi khi lưu thì trả 102."},
+{id:"P0-4",s:"fixed",t:"Mọi payment gắn vào booth số 1, mã giao dịch trùng nhau",f:"Application/Services/PaymentService.cs",why:"Do const BOOTH_ID = 1, và khoá ngoại BoothId không bao giờ được gán. map_id chỉ chính xác tới giây, request_id chỉ có HHmmss, nên 2 booth thanh toán cùng lúc bị trùng mã.",fix:"Dùng booth thật (Booth + BoothPaymentId). map_id có thêm PaymentId; request_id có ngày giờ đầy đủ và 8 ký tự ngẫu nhiên. Đăng ký VA thất bại thì đánh dấu Failed."},
+{id:"P0-5",s:"part",t:"Lệnh huỷ VA gửi pcode của lệnh đăng ký",f:"Application/Services/EPAYClientService.cs",why:"CancelAsync gửi pcode 9000 (đăng ký VA), nên mỗi lần “huỷ” lại tạo thêm một VA. Code chỉ bắt KeyNotFoundException.",fix:"Thêm cấu hình Epay:CancelPcode; khi để trống thì từ chối gửi. Bắt thêm HttpRequestException, timeout và JsonException. Vẫn cần điền pcode đúng từ tài liệu EPAY."},
+{id:"P0-6",s:"part",t:"Gần như toàn bộ API không cần đăng nhập",f:"IdentityInstaller.cs, Controllers/*",why:"Ai cũng tạo được voucher giảm 100%, xem doanh thu, sửa booth. Accounts.Create có [AllowAnonymous] đè lên policy, nên ai cũng tạo được tài khoản. Register mở công khai.",fix:"Đặt FallbackPolicy yêu cầu đăng nhập và chỉ mở Login/Refresh, webhook, các endpoint booth. Bỏ AllowAnonymous ở Accounts.Create. Register chỉ dùng được cho user đầu tiên (gán Admin). Endpoint booth vẫn cần API key."},
+{id:"P0-7",s:"fixed",t:"Ảnh khách hàng truy cập được bằng URL đoán trước",f:"Application/Services/PhotoService.cs",why:"File lưu tên /images/{PhotoId}.png với id tăng dần, nên thử 1, 2, 3… là tải được ảnh của mọi khách.",fix:"Đặt tên file bằng GUID ngẫu nhiên. GET /api/Photo/{id} giờ cũng cần đăng nhập. Ảnh cũ vẫn giữ tên cũ."},
+{id:"P0-8",s:"fixed",t:"VideoService chưa đăng ký DI",f:"Infrastructure/DependencyInjection.cs",why:"Mọi request upload video đều lỗi 500 vì không khởi tạo được VideoController.",fix:"Đăng ký AddScoped<IVideoService, VideoService>(). Bỏ luôn bản đăng ký HttpClient EPAY bị trùng."},
+{id:"P1-9",s:"part",t:"Kiểm tra null không bao giờ đúng, trả 500 thay vì 404",f:"BoothsService, InvoicesService, AuthenticationService",why:"GetSingleById/GetSingleByCondition ném exception chứ không trả null. Hệ quả: CreateError, VoucherStatus (mã voucher không tồn tại) và RefreshToken (token sai) đều trả 500.",fix:"Thêm hàm Try/FirstOrDefault trả null và dùng thống nhất. Riêng PaymentService đã được sửa trong đợt P0."},
+{id:"P1-10",s:"open",t:"PUT Frames/Topics luôn cập nhật id = 0",f:"FramesController.cs, TopicController.cs",why:"[HttpPut] không có route template nhưng id lại lấy [FromRoute], nên luôn bằng 0 và trả not found hoặc sửa sai bản ghi.",fix:"Đổi thành [HttpPut(\"{frameId:int}\")] và [HttpPut(\"{topicId:int}\")]."},
+{id:"P1-11",s:"open",t:"UpdateProfile luôn trả user not found",f:"Identity/AuthenticationService.cs",why:"Gọi FindByIdAsync(userName) nhưng tham số truyền vào là tên đăng nhập.",fix:"Đổi sang FindByNameAsync."},
+{id:"P1-12",s:"open",t:"ConfirmEmail gán email do client tự gửi",f:"Identity/AuthenticationService.cs",why:"Token không gắn với email, nên user có thể “xác nhận” một email bất kỳ không phải của mình.",fix:"Dùng GenerateChangeEmailTokenAsync + ChangeEmailAsync."},
+{id:"P1-13",s:"open",t:"ResetPassword yêu cầu quyền admin",f:"API/Controllers/AuthController.cs",why:"Người quên mật khẩu không có policy WriteAccount, nên luồng quên mật khẩu không dùng được.",fix:"Cho AllowAnonymous, vì token reset đã đủ để xác thực."},
+{id:"P1-14",s:"open",t:"Voucher bị vượt giới hạn dùng và tính sai tiền",f:"InvoicesService.cs, VoucherService.cs",why:"UsageCount++ không có khoá đồng thời, nên nhiều booth dùng cùng lúc sẽ vượt UsageLimit. Tính bằng float gây sai số (0.1f thành 0.8999…). Không chặn giảm giá âm; client tự gửi UsageCount; VoucherCode không unique.",fix:"Chuyển sang decimal, thêm rowversion hoặc UPDATE có điều kiện, unique index VoucherCode, validate 0–100."},
+{id:"P1-15",s:"open",t:"Dashboard tính sai và lệch múi giờ",f:"Application/Services/DashBoardService.cs",why:"ComparePercent chia cho doanh thu hôm nay thay vì hôm qua. Range From = To gây chia cho 0; thiếu From/To thì crash. Ngày tính theo UTC nên “hôm nay” bắt đầu từ 7h sáng giờ VN. MonthlyRevenue cộng Price thay vì FinalPrice.",fix:"Sửa công thức, validate range, thống nhất lưu UTC và quy đổi sang giờ VN khi gom nhóm."},
+{id:"P1-16",s:"open",t:"Tạo bản ghi nhiều bước không có transaction",f:"BoothsService, AccountService, Photo/FrameService",why:"Booth gọi SaveChanges 3 lần; Account tạo user trước rồi mới gán role (RoleIds null thì NRE); Photo/Frame ghi DB trước khi ghi file. Lỗi giữa chừng để lại dữ liệu mồ côi.",fix:"Dùng BeginTransactionAsync có sẵn trong UnitOfWork, hoặc gom về một lần SaveChanges."},
+{id:"P1-17",s:"open",t:"Refresh token hết hạn không bị xoá, không có lockout",f:"Identity/JwtTokenService.cs",why:"Điều kiện xoá là !IsActive && hết hạn, nên token active đã hết hạn không bao giờ bị xoá. Login dùng lockoutOnFailure: false nên có thể brute-force mật khẩu và OTP.",fix:"Đổi điều kiện thành ||, bật lockout và rate limit cho Login/Login2FA."},
+{id:"P1-18",s:"open",t:"Thu hồi quyền mất tới 5 phút mới có hiệu lực",f:"PermissionService.cs, RoleService.cs",why:"Cache quyền ghi thẳng vào IMemoryCache (không qua ICacheService). RoleService xoá cache của user đang gọi API thay vì user bị đổi role.",fix:"Dùng ICacheService và xoá đúng key permissions_{userId} của các user bị ảnh hưởng."},
+{id:"P2-19",s:"open",t:"Tải toàn bộ bảng vào RAM",f:"SummeryService.cs, BoothsService.cs, GenericRepository.cs",why:"GetAll() trả IEnumerable nên .Count()/.Sum() chạy trong bộ nhớ, kéo cả bảng lên. Danh sách booth include toàn bộ Invoices và BoothErrors của mọi booth.",fix:"Cho repository trả IQueryable hoặc dùng CountAsync/SumAsync phía SQL; tính doanh thu tháng bằng query riêng."},
+{id:"P2-20",s:"open",t:"Phân trang không giới hạn",f:"Shared/Extensions/QueryableExtensions.cs",why:"PageSize/Take không có trần (có thể gửi 1.000.000). Bằng 0 thì chia cho 0, Index âm thì crash.",fix:"Clamp trong ToPagedResult: PageSize từ 1 đến 100, Index không âm."},
+{id:"P2-21",s:"open",t:"Frame lưu hai lần, response rất nặng",f:"Application/Services/FrameService.cs",why:"Ảnh vừa lưu base64 trong DB vừa lưu file. API danh sách trả base64 của 3 ảnh 1200×1800 cho mỗi frame. ValidateImageDimension chỉ bắt UnknownImageFormatException.",fix:"Chỉ lưu file và trả URL; bắt thêm InvalidImageContentException; giới hạn kích thước upload."},
+{id:"P2-22",s:"open",t:"Async giả, gửi mail không chờ",f:"DashBoardService.cs, AuthenticationService.cs",why:"Dashboard chạy query đồng bộ rồi bọc Task.FromResult nên chặn thread pool. _notificationService.SendAsync không được await, lỗi gửi mail bị nuốt.",fix:"Dùng ToListAsync và await SendAsync (hoặc đẩy qua hàng đợi)."},
+{id:"P2-23",s:"open",t:"Đường dẫn và cấu hình dễ hỏng khi deploy",f:"VideoService.cs, Program.cs, appsettings.json",why:"Video lưu theo AppContext.BaseDirectory (thư mục bin) và không có static route. PhysicalFileProvider làm app crash lúc khởi động nếu thư mục Images/Frame chưa có. JWT chỉ có trong user-secrets; thiếu TokenValidityInMinutes thì token hết hạn ngay.",fix:"Thống nhất dùng ContentRootPath, tạo thư mục lúc khởi động, cấu hình JWT bằng biến môi trường và validate options khi start."},
+{id:"P2-24",s:"part",t:"Lộ chi tiết lỗi nội bộ cho client",f:"Application/Services/*",why:"Nhiều service trả ex.Message, có chỗ cả {ex} kèm stack trace, làm lộ tên bảng, đường dẫn, cấu hình.",fix:"Chỉ log lỗi, client nhận message chung. PaymentService và webhook đã sửa trong đợt P0."}
+];
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const lab={fixed:"Đã sửa",part:"Sửa một phần",open:"Còn mở"};
+const tag=d=>`<span class="tag ${d.s==="fixed"?"ok":d.s==="open"&&d.id.startsWith("P0")?"p0":""}">${lab[d.s]}</span>`;
+const anchor=d=>d.id.toLowerCase();
+const row=(name,list,note)=>`<div><div class="rowlab"><b>${name}</b><span>${note}</span></div><div class="cells">${list.map(d=>`<a class="cell ${d.s==="fixed"?"fixed":d.s==="part"?"part":""}" href="#${anchor(d)}"><span class="id">${esc(d.id)}</span><span class="t">${esc(d.t)}</span></a>`).join("")}</div></div>`;
+const p0=D.filter(d=>d.id.startsWith("P0")),p1=D.filter(d=>d.id.startsWith("P1")),p2=D.filter(d=>d.id.startsWith("P2"));
+const cnt=(l,s)=>l.filter(d=>d.s===s).length;
+document.getElementById("board").innerHTML=row("P0",p0,`${cnt(p0,"fixed")} đã sửa · ${cnt(p0,"part")} một phần`)+'<div style="height:18px"></div>'+row("P1",p1,`${cnt(p1,"open")} còn mở · ${cnt(p1,"part")} một phần`)+'<div style="height:18px"></div>'+row("P2",p2,`${cnt(p2,"open")} còn mở · ${cnt(p2,"part")} một phần`);
+document.getElementById("tbl").innerHTML=D.map(d=>`<tr><td class="nw"><a href="#${anchor(d)}">${esc(d.id)}</a></td><td>${esc(d.t)}</td><td><code>${esc(d.f)}</code></td><td>${tag(d)}</td></tr>`).join("");
+const card=d=>`<article class="card" id="${anchor(d)}"><header><h3>${esc(d.id)} · ${esc(d.t)}</h3>${tag(d)}</header><dl><dt>Vị trí</dt><dd><code>${esc(d.f)}</code></dd><dt>Gây hỏng</dt><dd>${esc(d.why)}</dd><dt>${d.id.startsWith("P0")?"Đã sửa":"Cách sửa"}</dt><dd>${esc(d.fix)}</dd></dl></article>`;
+document.getElementById("p0").innerHTML=p0.map(card).join("");
+document.getElementById("p1").innerHTML=p1.map(card).join("");
+document.getElementById("p2").innerHTML=p2.map(card).join("");
+}
+</script>
+</body>
+</html>

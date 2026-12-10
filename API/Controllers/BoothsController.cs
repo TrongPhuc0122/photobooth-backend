@@ -1,6 +1,7 @@
 using Application.DTOs.Commons;
 using Application.DTOs.Identites.Booths;
 using Application.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers
@@ -18,9 +19,32 @@ namespace API.Controllers
         
         private readonly IBoothService _boothsService;
 
-        public BoothsController(IBoothService boothsService)
+        private readonly IBoothSecretStore _secretStore;
+
+        public BoothsController(IBoothService boothsService, IBoothSecretStore secretStore)
         {
             _boothsService = boothsService;
+            _secretStore = secretStore;
+        }
+
+        // Cấp (hoặc cấp lại) secret cho booth dùng kênh realtime. Secret chỉ trả về MỘT lần: nhập vào cấu hình booth ngay.
+        // Gọi lại sẽ thu hồi secret cũ, booth đang chạy phải cập nhật secret mới.
+        [HttpPost("{boothId:Guid}/secret")]
+        public async Task<IActionResult> RotateSecret([FromRoute] Guid boothId)
+        {
+            try
+            {
+                var secret = await _secretStore.RotateAsync(boothId);
+                return Ok(new { boothId, secret });
+            }
+            catch (KeyNotFoundException)
+            {
+                return NotFound(new { Message = $"Booth {boothId} không tồn tại" });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return StatusCode(500, new { ex.Message });
+            }
         }
         #region Booths
         [HttpGet]
@@ -60,6 +84,7 @@ namespace API.Controllers
         #endregion
 
         #region  BoothError
+        [AllowAnonymous] // TODO(SECURITY): endpoint cho booth, thay bang xac thuc booth (API key) truoc khi len production
         [HttpPost("{boothId:Guid}/error")]
         public async Task<IActionResult> CreateError(Guid boothId, [FromBody] CreateBoothErrorDto dto)
         {
@@ -91,6 +116,7 @@ namespace API.Controllers
         #endregion
 
         #region  BoothsResources
+        [AllowAnonymous] // TODO(SECURITY): endpoint cho booth, thay bang xac thuc booth (API key) truoc khi len production
         [HttpPut("{boothId:Guid}/resources")]
         public async Task<IActionResult> UpdateResources(Guid boothId, [FromQuery] int? paper, [FromQuery] int? ribbon)
         {
@@ -107,6 +133,7 @@ namespace API.Controllers
         #endregion
 
         #region BoothHealth
+        [AllowAnonymous] // TODO(SECURITY): endpoint cho booth, thay bang xac thuc booth (API key) truoc khi len production
         [HttpPost("{boothId:Guid}/heartbeat")]
         public async Task<IActionResult> GetHeartBeat (Guid boothId)
         {

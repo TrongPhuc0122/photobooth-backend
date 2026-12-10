@@ -1,0 +1,48 @@
+$kind: http-request
+name: /api/Payment/:boothId
+description: ""
+url: "{{baseUrl}}/api/Payment/:boothId"
+method: POST
+headers:
+  Content-Type: application/json
+pathVariables:
+  - key: boothId
+    value: 5e53ed21-ae01-478c-315f-14508e35917c
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      }
+body:
+  type: json
+  content: |-
+    {
+      "amount": 601.6694951677359
+    }
+  $type: |-
+    {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "amount"
+      ],
+      "additionalProperties": false
+    }
+settings: {}
+examples: ./.resources/-api-Payment-boothId.resources/examples
+order: 1000

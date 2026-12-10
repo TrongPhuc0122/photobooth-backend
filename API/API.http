@@ -1,6 +1,48 @@
-@API_HostAddress = http://localhost:5092
+# Test nhanh trong Visual Studio / Rider / VS Code (extension REST Client).
+# 1. Điền username/password của bạn (đừng commit mật khẩu thật).
+# 2. Bấm "Send Request" ở request Login một lần.
+# 3. Các request bên dưới tự gắn token từ kết quả Login.
 
-GET {{API_HostAddress}}/weatherforecast/
-Accept: application/json
+@host = http://localhost:5092
+@username = admin
+@password =
+
+# @name login
+POST {{host}}/api/Auth/Login
+Content-Type: application/json
+
+{
+  "userName": "{{username}}",
+  "password": "{{password}}"
+}
+
+###
+
+@token = {{login.response.body.$.accessToken}}
+
+GET {{host}}/api/Booths
+Authorization: Bearer {{token}}
+
+###
+
+GET {{host}}/api/Setting
+Authorization: Bearer {{token}}
+
+###
+
+# Đẩy cấu hình xuống booth ngay lập tức (event "SettingChanged")
+POST {{host}}/api/Setting/1/push
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "boothIds": []
+}
+
+###
+
+# Cấp secret cho booth (chỉ hiện 1 lần)
+POST {{host}}/api/Booths/00000000-0000-0000-0000-000000000000/secret
+Authorization: Bearer {{token}}
 
 ###

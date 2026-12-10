@@ -1,0 +1,69 @@
+$kind: http-request
+name: /api/Invoices/:boothId
+description: ""
+url: "{{baseUrl}}/api/Invoices/:boothId"
+method: POST
+headers:
+  Content-Type: application/json
+pathVariables:
+  - key: boothId
+    value: 5e53ed21-ae01-478c-315f-14508e35917c
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      }
+body:
+  type: json
+  content: |-
+    {
+      "paymentMethod": 0,
+      "price": 5077.99894601398,
+      "voucherCode": "string",
+      "quantity": 8600
+    }
+  $type: |-
+    {
+      "type": "object",
+      "properties": {
+        "price": {
+          "type": "number",
+          "format": "double"
+        },
+        "voucherCode": {
+          "type": "string"
+        },
+        "quantity": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "paymentMethod": {
+          "type": "integer",
+          "enum": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "format": "int32"
+        }
+      },
+      "required": [
+        "paymentMethod",
+        "price"
+      ],
+      "additionalProperties": false
+    }
+settings: {}
+examples: ./.resources/-api-Invoices-boothId.resources/examples
+order: 1000

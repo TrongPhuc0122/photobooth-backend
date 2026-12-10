@@ -1,0 +1,49 @@
+$kind: http-request
+name: /api/Topics
+description: ""
+url: "{{baseUrl}}/api/Topics"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "avatar": "string",
+      "topicName": "string",
+      "layoutType": 2,
+      "branchCode": "string"
+    }
+  $type: |-
+    {
+      "type": "object",
+      "properties": {
+        "topicName": {
+          "type": "string"
+        },
+        "avatar": {
+          "type": "string"
+        },
+        "layoutType": {
+          "type": "integer",
+          "enum": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "format": "int32"
+        },
+        "branchCode": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "avatar",
+        "topicName"
+      ],
+      "additionalProperties": false
+    }
+settings: {}
+examples: ./.resources/-api-Topics-1.resources/examples
+order: 2000

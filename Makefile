@@ -44,3 +44,6 @@ safe-run:
 
 script-db:
 	dotnet ef migrations script --project Infrastructure --startup-project API -o database.sql
+
+struct:
+	powershell -NoProfile -Command "Get-ChildItem -Recurse -Force | Where-Object { $$_.FullName -notmatch '\\(bin|obj|Debug|Release|\.github|\.postman|postman|\.gitignore|\.git)(\\|$$)' } | Select-Object -ExpandProperty FullName | Out-File structure.txt"

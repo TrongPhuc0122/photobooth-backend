@@ -1,0 +1,23 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/Vouchers?BeUsed=2&BranchId=6689&Take=1797426222&Index=6689&PageSize=6689&SortBy=string&SortDirection=string&Search=string"
+  method: GET
+  queryParams:
+    BeUsed: "2"
+    BranchId: "6689"
+    Take: "1797426222"
+    Index: "6689"
+    PageSize: "6689"
+    SortBy: string
+    SortDirection: string
+    Search: string
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  body:
+    type: text
+    content: ""
+order: 1000

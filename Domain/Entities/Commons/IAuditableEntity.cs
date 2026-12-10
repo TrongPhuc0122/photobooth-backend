@@ -1,4 +1,4 @@
-namespace Domain.Commons
+namespace Domain.Entities.Commons
 {
     public interface IAuditableEntity
     {

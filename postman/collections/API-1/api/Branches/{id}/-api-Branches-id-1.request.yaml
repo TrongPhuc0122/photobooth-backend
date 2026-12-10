@@ -1,0 +1,71 @@
+$kind: http-request
+name: /api/Branches/:id
+description: ""
+url: "{{baseUrl}}/api/Branches/:id"
+method: PUT
+headers:
+  Content-Type: application/json
+pathVariables:
+  - key: id
+    value: "6689"
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      }
+body:
+  type: json
+  content: |-
+    {
+      "address": "string",
+      "branchCode": "string",
+      "branchName": "string",
+      "managerName": "string",
+      "phoneNumber": "string",
+      "creator": "string"
+    }
+  $type: |-
+    {
+      "type": "object",
+      "properties": {
+        "branchName": {
+          "type": "string"
+        },
+        "branchCode": {
+          "type": "string"
+        },
+        "managerName": {
+          "type": "string"
+        },
+        "creator": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        },
+        "phoneNumber": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "address",
+        "branchCode",
+        "branchName",
+        "managerName",
+        "phoneNumber"
+      ],
+      "additionalProperties": false
+    }
+settings: {}
+examples: ./.resources/-api-Branches-id-1.resources/examples
+order: 2000

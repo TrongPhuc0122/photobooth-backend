@@ -1,0 +1,24 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/Setting/:id/push"
+  method: POST
+  headers:
+    Content-Type: application/json
+  pathVariables:
+    id: "6689"
+  body:
+    type: json
+    content: |-
+      {
+        "boothIds": [
+          "8b2da384-7b4c-95be-88c3-f0c48eeb1c60",
+          "914e21da-4cbb-0741-21b9-effc36559c96"
+        ]
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  body:
+    type: text
+    content: ""
+order: 1000

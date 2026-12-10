@@ -1,0 +1,32 @@
+$kind: http-request
+name: /api/Setting/booth-info
+description: ""
+url: "{{baseUrl}}/api/Setting/booth-info"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "boothId": "c3834586-b28d-3963-8e18-5283b172f667",
+      "settingId": 1859
+    }
+  $type: |-
+    {
+      "type": "object",
+      "properties": {
+        "boothId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "settingId": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      "additionalProperties": false
+    }
+settings: {}
+examples: ./.resources/-api-Setting-booth-info.resources/examples
+order: 1000

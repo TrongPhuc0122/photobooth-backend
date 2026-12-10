@@ -1,0 +1,24 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/Topics"
+  method: PUT
+  headers:
+    Content-Type: application/json
+  pathVariables:
+    topicId: "6689"
+  body:
+    type: json
+    content: |-
+      {
+        "avatar": "string",
+        "topicName": "string",
+        "layoutType": 2,
+        "branchCode": "string"
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  body:
+    type: text
+    content: ""
+order: 1000

@@ -1,6 +1,7 @@
 using Application.DTOs.Commons;
 using Application.DTOs.Identites;
 using Application.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ActionConstraints;
 
@@ -28,7 +29,8 @@ namespace API.Controllers
             var result = _voucherService.GetById(voucherId);
             return ToActionResult(result);
         }
-        [HttpGet("{voucherCode}")]
+        [AllowAnonymous] // TODO(SECURITY): endpoint cho booth, thay bang xac thuc booth (API key) truoc khi len production
+        [HttpGet("code/{voucherCode}")]
         public IActionResult GetVoucherCode([FromRoute] string voucherCode)
         {
             var result = _voucherService.GetVoucherCode(voucherCode);

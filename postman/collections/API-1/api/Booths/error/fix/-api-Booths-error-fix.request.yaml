@@ -1,0 +1,31 @@
+$kind: http-request
+name: /api/Booths/error/fix
+description: ""
+url: "{{baseUrl}}/api/Booths/error/fix?boothId=5e53ed21-ae01-478c-315f-14508e35917c&cause=string"
+method: PUT
+queryParams:
+  - key: boothId
+    value: 5e53ed21-ae01-478c-315f-14508e35917c
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      }
+  - key: cause
+    value: string
+    disabled: false
+    description: ""
+    $type: string
+body:
+  type: text
+  content: ""
+settings: {}
+examples: ./.resources/-api-Booths-error-fix.resources/examples
+order: 1000

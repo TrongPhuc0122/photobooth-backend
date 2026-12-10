@@ -1,0 +1,273 @@
+$kind: http-request
+name: /api/Setting
+description: ""
+url: "{{baseUrl}}/api/Setting"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "camera": {
+        "ae": "string",
+        "iso": "string",
+        "tv": "string",
+        "av": "string",
+        "exposure": "string",
+        "wb": "string",
+        "metering": "string",
+        "quality": "string",
+        "flash": "string",
+        "afMode": "string",
+        "pictureStyle": "string",
+        "driveMode": "string"
+      },
+      "printer": {
+        "colorCorrection": true,
+        "autoRotate": false,
+        "borderless": true,
+        "halfCut": true,
+        "printerDriverName": "string"
+      },
+      "system": {
+        "default": {
+          "language": "string",
+          "country": "string",
+          "runMode": "string",
+          "server": "string",
+          "serverAddress": "string"
+        },
+        "timer": {
+          "previewSeconds": 3214,
+          "selectScreenSeconds": 8563,
+          "selectPhotoSeconds": 8852,
+          "paymentWaitSeconds": 4692,
+          "errorScreenSeconds": 1341,
+          "selectFilterSeconds": 6763,
+          "paymentMethodSeconds": 1928,
+          "unitPricePaymentSeconds": 3391,
+          "selectVoucherSeconds": 4442,
+          "printWaitSeconds": 4177
+        },
+        "capture": {
+          "totalShots": 5462,
+          "autoCaptureCountdown": 9452,
+          "shotsFor4Cut": 754,
+          "shotsFor8Cut": 1538,
+          "maxThumbnails": 730,
+          "evfGcIntervalSeconds": 2185,
+          "evfOffMs": 9935
+        },
+        "audio": {
+          "voiceGuide": false,
+          "backgroundMusic": true,
+          "volume": 2321,
+          "printBackgroundMusic": true
+        }
+      },
+      "updateAt": "1994-07-26T10:10:25.436Z"
+    }
+  $type: |-
+    {
+      "type": "object",
+      "properties": {
+        "camera": {
+          "type": "object",
+          "properties": {
+            "ae": {
+              "type": "string"
+            },
+            "iso": {
+              "type": "string"
+            },
+            "tv": {
+              "type": "string"
+            },
+            "av": {
+              "type": "string"
+            },
+            "exposure": {
+              "type": "string"
+            },
+            "wb": {
+              "type": "string"
+            },
+            "metering": {
+              "type": "string"
+            },
+            "quality": {
+              "type": "string"
+            },
+            "flash": {
+              "type": "string"
+            },
+            "afMode": {
+              "type": "string"
+            },
+            "pictureStyle": {
+              "type": "string"
+            },
+            "driveMode": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "printer": {
+          "type": "object",
+          "properties": {
+            "colorCorrection": {
+              "type": "boolean"
+            },
+            "autoRotate": {
+              "type": "boolean"
+            },
+            "borderless": {
+              "type": "boolean"
+            },
+            "halfCut": {
+              "type": "boolean"
+            },
+            "printerDriverName": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "system": {
+          "type": "object",
+          "properties": {
+            "default": {
+              "type": "object",
+              "properties": {
+                "language": {
+                  "type": "string"
+                },
+                "country": {
+                  "type": "string"
+                },
+                "runMode": {
+                  "type": "string"
+                },
+                "server": {
+                  "type": "string"
+                },
+                "serverAddress": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            },
+            "timer": {
+              "type": "object",
+              "properties": {
+                "previewSeconds": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "selectScreenSeconds": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "selectPhotoSeconds": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "paymentWaitSeconds": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "errorScreenSeconds": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "selectFilterSeconds": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "paymentMethodSeconds": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "unitPricePaymentSeconds": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "selectVoucherSeconds": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "printWaitSeconds": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "additionalProperties": false
+            },
+            "capture": {
+              "type": "object",
+              "properties": {
+                "totalShots": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "autoCaptureCountdown": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "shotsFor4Cut": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "shotsFor8Cut": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "maxThumbnails": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "evfGcIntervalSeconds": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "evfOffMs": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "additionalProperties": false
+            },
+            "audio": {
+              "type": "object",
+              "properties": {
+                "voiceGuide": {
+                  "type": "boolean"
+                },
+                "backgroundMusic": {
+                  "type": "boolean"
+                },
+                "volume": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "printBackgroundMusic": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "updateAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    }
+settings: {}
+examples: ./.resources/-api-Setting-1.resources/examples
+order: 2000

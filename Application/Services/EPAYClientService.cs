@@ -103,13 +103,18 @@ public class EPAYClientService : IEPAYClientService
 
     public async Task<ServiceResult<CancelDto>> CancelAsync(CreateCancelDto dto)
     {
+        if (string.IsNullOrWhiteSpace(_options.CancelPcode))
+        {
+            // Trước đây gửi pcode 9000 (= đăng ký VA) nên lệnh "huỷ" thực chất là đăng ký thêm VA
+            return ServiceResult<CancelDto>.InternalServerError("Chưa cấu hình Epay:CancelPcode, không gửi lệnh huỷ VA");
+        }
         try
         {
             var plain = JsonSerializer.Serialize(dto);
             var encrypted = Encrypt3DesHex(plain, _options.Key3Des);
             var req = new CreateRequest
             {
-                pcode = "9000",
+                pcode = _options.CancelPcode,
                 merchant_code = _options.MerchantCode,
                 data = encrypted
             };
@@ -135,9 +140,9 @@ public class EPAYClientService : IEPAYClientService
             return ServiceResult<CancelDto>.Success(result);
 
         }
-        catch(KeyNotFoundException ex)
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
         {
-            return ServiceResult<CancelDto>.InternalServerError($"Lỗi gọi API {ex}");
+            return ServiceResult<CancelDto>.InternalServerError($"Lỗi gọi API huỷ VA: {ex.Message}");
         }
     }
     private static string Encrypt3DesHex(string plain, string key)

@@ -1,0 +1,28 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/Video"
+  method: POST
+  headers:
+    Content-Type: multipart/form-data
+  body:
+    type: formdata
+    content:
+      - type: text
+        key: BoothId
+        value: 2e1ec11a-b904-4c6d-3003-a8c0c41dfebd
+        description: ""
+      - type: text
+        key: InvoiceCode
+        value: string
+        description: ""
+      - type: file
+        key: file
+        src: ""
+        description: ""
+response:
+  statusCode: 200
+  statusText: OK
+  body:
+    type: text
+    content: ""
+order: 1000

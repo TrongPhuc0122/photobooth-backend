@@ -1,0 +1,59 @@
+$kind: http-request
+name: /api/DashBoard/bar-chart
+description: ""
+url: "{{baseUrl}}/api/DashBoard/bar-chart?From=1989-11-19T17:10:59.890Z&To=1989-11-19T17:10:59.890Z&range=2"
+method: GET
+queryParams:
+  - key: From
+    value: 1989-11-19T17:10:59.890Z
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+  - key: To
+    value: 1989-11-19T17:10:59.890Z
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+  - key: range
+    value: "2"
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int32",
+            "enum": [
+              0,
+              1,
+              2
+            ]
+          }
+        }
+      }
+body:
+  type: text
+  content: ""
+settings: {}
+examples: ./.resources/-api-DashBoard-bar-chart.resources/examples
+order: 1000

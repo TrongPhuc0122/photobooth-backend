@@ -1,4 +1,4 @@
-version=2.3
+version=2.4
 
 # This file caches language service data to improve the performance of C# Dev Kit.
 # It is not intended for manual editing. It can safely be deleted and will be
@@ -60,16 +60,19 @@ TemporaryDependencyNodeTargetIdentifier=net10.0
 
 [sourceFiles]
 DTOs/
- Commons/QueryParameters/
-  BoothQueryParameters.cs
-  BranchQueryParameters.cs
-  CommonQueryParameters.cs
-  FrameQueryParameters.cs
-  InvoiceQueryParameters.cs
-  PaymentQueryParameter.cs
-  StatusCodeQueryParameters.cs
-  TopicQueryParameters.cs
-  VoucherQueryParameters.cs
+ CacheKeys/UserCacheKeys.cs
+ Commons/
+  QueryParameters/
+   BoothQueryParameters.cs
+   BranchQueryParameters.cs
+   CommonQueryParameters.cs
+   FrameQueryParameters.cs
+   InvoiceQueryParameters.cs
+   PaymentQueryParameter.cs
+   StatusCodeQueryParameters.cs
+   TopicQueryParameters.cs
+   VoucherQueryParameters.cs
+  ApiResponse.cs
  Identites/
   Booths/
    BoothDashboardDto.cs
@@ -100,7 +103,6 @@ DTOs/
   CreatePhotoDto.cs
   CreateSettingDto.cs
   CreateSettingLogDto.cs
-  CreateStatusCodeDto.cs
   CreateTopicDto.cs
   CreateVideoDto.cs
   CreateVoucherDto.cs
@@ -112,20 +114,48 @@ DTOs/
   InvoiceDashboardDto.cs
   InvoiceDto.cs
   PhotoDto.cs
+  PushSettingDto.cs
+  SessionDtos.cs
   SettingDto.cs
   SettingLogDto.cs
-  StatusCodeDto.cs
   SummeryDto.cs
   TopicDto.cs
   TopicOptionsDto.cs
   UpdateFrameDto.cs
   VideoDto.cs
   VoucherDto.cs
+ Identity/
+  AccountDto.cs
+  AuthenticationResult.cs
+  ChangePasswordDto.cs
+  CreateAccountDto.cs
+  EmailDto.cs
+  LoginDto.cs
+  PermissionDto.cs
+  RoleDto.cs
+ Notification/NotificationMessage.cs
+ Realtime/BoothMessages.cs
 Interfaces/
  Commons/
+  ICurrentUserService.cs
   IGenericRepository.cs
   IGenericService.cs
   IUnitOfWork.cs
+ Queries/
+  IRoleQuery.cs
+  IUserQuery.cs
+ Repositories/IPermissionRepository.cs
+ Services/
+  Caching/ICacheService.cs
+  Identity/
+   IAccountService.cs
+   IAuthenticationService.cs
+   IJwtTokenService.cs
+   IPermissionService.cs
+   IRoleService.cs
+  Notification/INotificationService.cs
+ IBoothNotifier.cs
+ IBoothSecretStore.cs
  IBoothService.cs
  IBranchService.cs
  IDashBoardService.cs
@@ -135,19 +165,37 @@ Interfaces/
  IPaymentNotifyService.cs
  IPaymentService.cs
  IPhotoServices.cs
+ ISessionService.cs
  ISettingService.cs
- IStatusCode.cs
  ISummeryService.cs
  ITopicService.cs
  IVideoService.cs
  IVoucherService.cs
-Mapping/MappingProfile.cs
+Mapping/
+ AccountMappingProfile.cs
+ MappingProfile.cs
 obj/Debug/net10.0/
  .NETCoreApp,Version=v10.0.AssemblyAttributes.cs
  Application.AssemblyInfo.cs
  Application.GlobalUsings.g.cs
+Security/
+ BoothCrypto.cs
+ BoothSecurityOptions.cs
+ ShareToken.cs
 Services/
- Commons/GenericService.cs
+ Commons/
+  CacheExtensions.cs
+  CurrentUserService.cs
+  GenericService.cs
+ Identity/
+  AccountService.cs
+  AuthenticationService.cs
+  JwtTokenService.cs
+  PermissionAuthorizationHandler.cs
+  PermissionRequirement.cs
+  PermissionService.cs
+  RoleService.cs
+ BoothSecretStore.cs
  BoothsService.cs
  BranchService.cs
  DashBoardService.cs
@@ -157,8 +205,8 @@ Services/
  PaymentNofitiService.cs
  PaymentService.cs
  PhotoService.cs
+ SessionService.cs
  SettingService.cs
- StatusCodeService.cs
  SummeryService.cs
  TopicService.cs
  VideoService.cs
@@ -168,16 +216,39 @@ Services/
 Microsoft.AspNetCore.App.Ref
 Microsoft.NETCore.App.Ref
 
+[frameworkAnalyzerReferences]
+interceptorsNamespaces=Microsoft.Extensions.Validation.Generated
+frameworkPacks=Microsoft.AspNetCore.App.Ref;Microsoft.NETCore.App.Ref
+Microsoft.AspNetCore.App.Ref/Microsoft.AspNetCore.App.Analyzers.dll
+Microsoft.AspNetCore.App.Ref/Microsoft.AspNetCore.App.CodeFixes.dll
+Microsoft.AspNetCore.App.Ref/Microsoft.AspNetCore.App.SourceGenerators.dll
+Microsoft.AspNetCore.App.Ref/Microsoft.AspNetCore.Components.Analyzers.dll
+Microsoft.AspNetCore.App.Ref/Microsoft.Extensions.Logging.Generators.dll
+Microsoft.AspNetCore.App.Ref/Microsoft.Extensions.Options.SourceGeneration.dll
+Microsoft.AspNetCore.App.Ref/Microsoft.Extensions.Validation.ValidationsGenerator.dll
+Microsoft.NETCore.App.Ref/Microsoft.Interop.ComInterfaceGenerator.dll
+Microsoft.NETCore.App.Ref/Microsoft.Interop.JavaScript.JSImportGenerator.dll
+Microsoft.NETCore.App.Ref/Microsoft.Interop.LibraryImportGenerator.dll
+Microsoft.NETCore.App.Ref/Microsoft.Interop.SourceGeneration.dll
+Microsoft.NETCore.App.Ref/System.Text.Json.SourceGeneration.dll
+Microsoft.NETCore.App.Ref/System.Text.RegularExpressions.Generator.dll
+
 [metadataReferences]
 ../
  Domain/obj/Debug/net10.0/ref/Domain.dll
  Shared/obj/Debug/net10.0/ref/Shared.dll
 <NUGET>/
  automapper/12.0.1/lib/netstandard2.1/AutoMapper.dll
+ microsoft.bcl.cryptography/10.0.2/lib/net10.0/Microsoft.Bcl.Cryptography.dll
+ microsoft.identitymodel.abstractions/8.25.0/lib/net10.0/Microsoft.IdentityModel.Abstractions.dll
+ microsoft.identitymodel.jsonwebtokens/8.25.0/lib/net10.0/Microsoft.IdentityModel.JsonWebTokens.dll
+ microsoft.identitymodel.logging/8.25.0/lib/net10.0/Microsoft.IdentityModel.Logging.dll
+ microsoft.identitymodel.tokens/8.25.0/lib/net10.0/Microsoft.IdentityModel.Tokens.dll
  microsoft.win32.systemevents/6.0.0/lib/net6.0/Microsoft.Win32.SystemEvents.dll
  qrcoder/1.8.0/lib/net6.0/QRCoder.dll
  sixlabors.imagesharp/3.1.12/lib/net6.0/SixLabors.ImageSharp.dll
  system.drawing.common/6.0.0/lib/net6.0/System.Drawing.Common.dll
+ system.identitymodel.tokens.jwt/8.25.0/lib/net10.0/System.IdentityModel.Tokens.Jwt.dll
 
 [analyzerReferences]
 <NETSDK>/Sdks/Microsoft.NET.Sdk/analyzers/

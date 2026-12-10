@@ -10,6 +10,7 @@ using Shared.QueryParameter;
 using Application.DTOs.Commons;
 using System.Linq.Expressions;
 using Application.DTOs.Identites;
+using System.Runtime.InteropServices;
 
 namespace Application.Services
 {
@@ -19,6 +20,7 @@ namespace Application.Services
         private readonly IGenericRepository<BoothHealth, int> _healthRepository;
         private readonly IGenericRepository<BoothResources, int> _resourceRepository;
         private readonly IGenericRepository<Branch, int> _branchRepository;
+        private readonly IGenericRepository<BoothHardware, int> _hardwareRepository;
 
         public BoothService(
             IGenericRepository<Booths, Guid> BoothRepository,
@@ -26,6 +28,7 @@ namespace Application.Services
             IGenericRepository<BoothHealth, int> healthRepository,
             IGenericRepository<BoothResources, int> resourcesRepository,
             IGenericRepository<Branch, int> branchRepository,
+            IGenericRepository<BoothHardware, int> hardwareRepository,
             IMapper mapper,
             IUnitOfWork unitOfWork)
             : base(BoothRepository, mapper, unitOfWork)
@@ -34,6 +37,7 @@ namespace Application.Services
             _healthRepository = healthRepository;
             _resourceRepository = resourcesRepository;
             _branchRepository = branchRepository;
+            _hardwareRepository = hardwareRepository;
         }
         // BUSINESS
         #region Booths

@@ -1,0 +1,48 @@
+$kind: http-request
+name: /api/Booths
+description: ""
+url: "{{baseUrl}}/api/Booths"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "boothIp": "string",
+      "boothName": "string",
+      "branchCode": "string",
+      "brand": "string",
+      "creator": "string"
+    }
+  $type: |-
+    {
+      "type": "object",
+      "properties": {
+        "branchCode": {
+          "type": "string"
+        },
+        "boothName": {
+          "type": "string"
+        },
+        "boothIp": {
+          "type": "string"
+        },
+        "brand": {
+          "type": "string"
+        },
+        "creator": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "boothIp",
+        "boothName",
+        "branchCode",
+        "brand"
+      ],
+      "additionalProperties": false
+    }
+settings: {}
+examples: ./.resources/-api-Booths-1.resources/examples
+order: 4000

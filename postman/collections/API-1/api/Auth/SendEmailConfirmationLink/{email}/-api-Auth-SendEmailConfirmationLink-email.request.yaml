@@ -1,0 +1,28 @@
+$kind: http-request
+name: /api/Auth/SendEmailConfirmationLink/:email
+description: ""
+url: "{{baseUrl}}/api/Auth/SendEmailConfirmationLink/:email"
+method: POST
+pathVariables:
+  - key: email
+    value: string
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      }
+body:
+  type: text
+  content: ""
+settings: {}
+examples: ./.resources/-api-Auth-SendEmailConfirmationLink-email.resources/examples
+order: 1000

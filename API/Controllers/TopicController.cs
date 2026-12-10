@@ -1,6 +1,7 @@
 using Application.DTOs;
 using Application.DTOs.Commons;
 using Application.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Shared.Results;
 
@@ -17,6 +18,7 @@ namespace API.Controllers
             _topicService = topicService;
         }
 
+        [AllowAnonymous] // TODO(SECURITY): endpoint cho booth, thay bang xac thuc booth (API key) truoc khi len production
         [HttpGet]
         public IActionResult GetAll([FromQuery] TopicQueryParameters parameters)
         {
@@ -31,6 +33,7 @@ namespace API.Controllers
             return ToActionResult(result);
         }
 
+        [AllowAnonymous] // TODO(SECURITY): endpoint cho booth, thay bang xac thuc booth (API key) truoc khi len production
         [HttpGet("{id:int}")]
         public IActionResult GetById([FromRoute] int id)
         {

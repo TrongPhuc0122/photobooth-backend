@@ -1,0 +1,40 @@
+$kind: http-request
+name: /api/Auth/Login2FA
+description: ""
+url: "{{baseUrl}}/api/Auth/Login2FA"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "code": "string",
+      "userName": "string",
+      "ipAddress": "string"
+    }
+  $type: |-
+    {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "userName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ipAddress": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "userName"
+      ],
+      "additionalProperties": false
+    }
+settings: {}
+examples: ./.resources/-api-Auth-Login2FA.resources/examples
+order: 1000

@@ -1,0 +1,83 @@
+$kind: http-request
+name: /api/Frames
+description: ""
+url: "{{baseUrl}}/api/Frames"
+method: PUT
+headers:
+  Content-Type: application/json
+pathVariables:
+  - key: frameId
+    value: "6689"
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      }
+body:
+  type: json
+  content: |-
+    {
+      "background": "string",
+      "frameName": "string",
+      "overlay": "string",
+      "topicIds": [
+        9545
+      ],
+      "branchCode": "string",
+      "branchName": "string",
+      "subject": "string"
+    }
+  $type: |-
+    {
+      "type": "object",
+      "properties": {
+        "branchCode": {
+          "type": "string"
+        },
+        "branchName": {
+          "type": "string"
+        },
+        "frameName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "topicIds": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "subject": {
+          "type": "string"
+        },
+        "background": {
+          "type": "string",
+          "minLength": 1
+        },
+        "overlay": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "background",
+        "frameName",
+        "overlay",
+        "topicIds"
+      ],
+      "additionalProperties": false
+    }
+settings: {}
+examples: ./.resources/-api-Frames-2.resources/examples
+order: 3000

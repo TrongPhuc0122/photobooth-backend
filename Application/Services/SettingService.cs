@@ -1,4 +1,5 @@
 using Application.DTOs.Identites;
+using Application.DTOs.Realtime;
 using Application.Interfaces;
 using Application.Interfaces.Commons;
 using Application.Services.Commons;
@@ -11,17 +12,20 @@ public class SettingService : GenericService<Setting, SettingDto, CreateSettingD
 {
     private readonly IGenericRepository<Booths, Guid> _boothRepository;
     private readonly IGenericRepository<SettingLog, int> _logRepository;
+    private readonly IBoothNotifier _boothNotifier;
 
     public SettingService(
         IGenericRepository<Setting, int> repository,
         IGenericRepository<Booths, Guid> boothRepository,
         IGenericRepository<SettingLog, int> logRepository,
         IMapper mapper,
-        IUnitOfWork unitOfWork
+        IUnitOfWork unitOfWork,
+        IBoothNotifier boothNotifier
     ) : base(repository, mapper, unitOfWork)
     {
         _boothRepository = boothRepository;
         _logRepository = logRepository;
+        _boothNotifier = boothNotifier;
     }
 
     public async override Task<ServiceResult<SettingDto>> CreateAsync(CreateSettingDto dto)
@@ -134,5 +138,54 @@ public class SettingService : GenericService<Setting, SettingDto, CreateSettingD
         {
             return ServiceResult.NotFound($"Booth id={dto.BoothId} or Setting id={dto.SettingId} doesn't exist");
         }
+    }
+
+    // Đẩy cấu hình xuống booth ngay lập tức qua WebSocket (ngoài lịch booth tự gọi GET api/setting)
+    public async Task<ServiceResult<PushSettingResultDto>> PushSettingAsync(int settingId, PushSettingDto dto)
+    {
+        Setting setting;
+        try
+        {
+            setting = _repository.GetSingleById(settingId);
+        }
+        catch (KeyNotFoundException)
+        {
+            return ServiceResult<PushSettingResultDto>.NotFound($"Setting id={settingId} doesn't exist");
+        }
+
+        List<Booths> booths;
+        if (dto.BoothIds is { Count: > 0 })
+        {
+            var ids = dto.BoothIds.Distinct().ToList();
+            booths = _boothRepository.GetMulti(b => ids.Contains(b.BoothId)).ToList();
+
+            var missing = ids.Except(booths.Select(b => b.BoothId)).ToList();
+            if (missing.Count > 0)
+                return ServiceResult<PushSettingResultDto>.NotFound($"Booth id không tồn tại: {string.Join(", ", missing)}");
+
+            // Gán setting mới cho booth để lần GET định kỳ sau vẫn nhận đúng cấu hình
+            foreach (var booth in booths.Where(b => b.SettingId != settingId))
+                booth.SettingId = settingId;
+            await _unitOfWork.SaveChangesAsync();
+        }
+        else
+        {
+            booths = _boothRepository.GetMulti(b => b.SettingId == settingId).ToList();
+        }
+
+        var message = new SettingChangedMessage
+        {
+            Setting = _mapper.Map<SettingDto>(setting),
+            ApplyImmediately = true,
+            SentAt = DateTime.UtcNow,
+        };
+        foreach (var booth in booths)
+            await _boothNotifier.SettingChangedAsync(booth.BoothId, message);
+
+        return ServiceResult<PushSettingResultDto>.Success(new PushSettingResultDto
+        {
+            SettingId = settingId,
+            BoothIds = booths.Select(b => b.BoothId).ToList(),
+        });
     }
 }

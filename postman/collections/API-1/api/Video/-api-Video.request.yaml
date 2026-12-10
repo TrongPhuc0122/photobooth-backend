@@ -1,0 +1,25 @@
+$kind: http-request
+name: /api/Video
+description: ""
+url: "{{baseUrl}}/api/Video"
+method: POST
+headers:
+  Content-Type: multipart/form-data
+body:
+  type: formdata
+  content:
+    - type: text
+      key: BoothId
+      value: 2e1ec11a-b904-4c6d-3003-a8c0c41dfebd
+      description: ""
+    - type: text
+      key: InvoiceCode
+      value: string
+      description: ""
+    - type: file
+      key: file
+      src: ""
+      description: ""
+settings: {}
+examples: ./.resources/-api-Video.resources/examples
+order: 1000

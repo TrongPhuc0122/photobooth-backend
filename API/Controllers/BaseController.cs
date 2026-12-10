@@ -16,9 +16,10 @@ namespace API.Controllers
                 ServiceResultType.NoContent => NoContent(),
                 ServiceResultType.NotFound => NotFound(new { result.Message }),
                 ServiceResultType.BadRequest => BadRequest(new { result.Message }),
+                ServiceResultType.Error => BadRequest(new { result.Message }),
                 ServiceResultType.ValidationError => BadRequest(new { result.Message }),
                 ServiceResultType.Unauthorized => Unauthorized(new { result.Message }),
-                ServiceResultType.Forbidden => Forbid(),
+                ServiceResultType.Forbidden => StatusCode(StatusCodes.Status403Forbidden, new { result.Message }),
                 ServiceResultType.Conflict => Conflict(new { result.Message }),
                 ServiceResultType.InternalServerError => StatusCode(500, new { result.Message }),
                 _ => StatusCode(500, new { result.Message })
@@ -34,9 +35,10 @@ namespace API.Controllers
                 ServiceResultType.NoContent => NoContent(),
                 ServiceResultType.NotFound => NotFound(new { result.Message }),
                 ServiceResultType.BadRequest => BadRequest(new { result.Message }),
+                ServiceResultType.Error => BadRequest(new { result.Message }),
                 ServiceResultType.ValidationError => BadRequest(new { result.Message }),
                 ServiceResultType.Unauthorized => Unauthorized(new { result.Message }),
-                ServiceResultType.Forbidden => Forbid(),
+                ServiceResultType.Forbidden => StatusCode(StatusCodes.Status403Forbidden, new { result.Message }),
                 ServiceResultType.Conflict => Conflict(new { result.Message }),
                 ServiceResultType.InternalServerError => StatusCode(500, new { result.Message }),
                 _ => StatusCode(500, new { result.Message })

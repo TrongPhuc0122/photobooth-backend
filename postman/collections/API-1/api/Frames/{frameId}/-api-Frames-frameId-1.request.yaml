@@ -1,0 +1,29 @@
+$kind: http-request
+name: /api/Frames/:frameId
+description: ""
+url: "{{baseUrl}}/api/Frames/:frameId"
+method: DELETE
+pathVariables:
+  - key: frameId
+    value: "6689"
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      }
+body:
+  type: text
+  content: ""
+settings: {}
+examples: ./.resources/-api-Frames-frameId-1.resources/examples
+order: 2000

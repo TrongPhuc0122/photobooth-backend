@@ -1,0 +1,879 @@
+# gates.yaml — nguồn sự thật duy nhất cho mọi gate (Tầng 2). Xem 16-install-and-customize.md.
+version: '1.2'
+notes: Nguồn sự thật DUY NHẤT cho mọi gate. Sửa ở đây rồi chạy generate_gates.py. Mức gate không được thấp hơn mức cao nhất của các rule nó dẫn chiếu (01 §4). {placeholder} = khóa ngưỡng
+  trong docs/PROFILE.md §3.
+gates:
+  G0:
+    name: Cho phép bắt đầu phát triển
+    doc: tier-2-process/11-phase0-before-project.md
+    record: docs/gates/G0-<YYYY-MM-DD>.md
+  G1A:
+    name: Khung sẵn sàng cho AI viết nghiệp vụ
+    doc: tier-2-process/12-phase1-during-development.md
+    record: docs/gates/G1A-<YYYY-MM-DD>.md
+  G1B:
+    name: Mỗi PR trước khi merge
+    doc: tier-2-process/12-phase1-during-development.md
+    record: chính PR (CI + .github/pull_request_template.md)
+  G1C:
+    name: Cuối milestone / ứng viên phát hành
+    doc: tier-2-process/12-phase1-during-development.md
+    record: docs/gates/G1C-<milestone>-<YYYY-MM-DD>.md
+  G2:
+    name: Cho phép go-live
+    doc: tier-2-process/13-phase2-deploy.md
+    record: docs/gates/G2-<YYYY-MM-DD>.md
+  G3H:
+    name: 48 giờ sau go-live
+    doc: tier-2-process/14-phase3-after-deploy.md
+    record: docs/gates/G3H-<YYYY-MM-DD>.md
+  G3M:
+    name: 30 ngày sau go-live
+    doc: tier-2-process/14-phase3-after-deploy.md
+    record: docs/gates/G3M-<YYYY-MM-DD>.md
+  G3Q:
+    name: Hằng quý
+    doc: tier-2-process/14-phase3-after-deploy.md
+    record: docs/gates/G3Q-<YYYY>-Q<n>.md
+items:
+- id: G0-1
+  gate: G0
+  title: 'Profile điền đủ theo mức (L0: chỉ §1, §2, §8), có dòng phê duyệt'
+  rules: []
+  level: L0
+  check: manual
+  evidence: '`docs/PROFILE.md` §8'
+- id: G0-2
+  gate: G0
+  title: Đã xác định PoC hay production
+  rules: [R-PRE-2]
+  level: L0
+  check: manual
+  evidence: PROFILE §2
+- id: G0-3
+  gate: G0
+  title: Tính năng milestone 1 có spec + AC
+  rules: [R-PRE-3, R-PRE-4]
+  level: L1
+  check: manual
+  evidence: '`docs/specs/`'
+- id: G0-4
+  gate: G0
+  title: Mỗi luồng chính có danh sách ca lỗi/ngoại lệ
+  rules: [NT-01]
+  level: L1
+  check: manual
+  evidence: mục "Ca lỗi" trong spec
+- id: G0-5
+  gate: G0
+  title: Module lõi, owner, dữ liệu sở hữu đã xác định
+  rules: []
+  level: L1
+  check: manual
+  evidence: '`docs/MODULE_MAP.md`'
+  note: 'Contract module: `02` §3'
+- id: G0-6
+  gate: G0
+  title: Data model + ràng buộc được người duyệt
+  rules: [S-DATA-3, R-DEP-7]
+  level: L2
+  check: manual
+  evidence: '`docs/data-model.md`'
+- id: G0-7
+  gate: G0
+  title: Ma trận phân quyền đã viết
+  rules: [S-SEC-3]
+  level: L2
+  check: manual
+  evidence: '`docs/authz-matrix.md`'
+- id: G0-8
+  gate: G0
+  title: Rủi ro chính + biện pháp
+  rules: [R-PRE-6]
+  level: L2
+  check: manual
+  evidence: RSK-n
+- id: G0-9
+  gate: G0
+  title: Kế hoạch kiểm chứng
+  rules: [S-TEST-1, S-TEST-2, R-AI-9]
+  level: L1
+  check: manual
+  evidence: ADR
+- id: G0-10
+  gate: G0
+  title: Kế hoạch hạ tầng sơ bộ
+  rules: [S-OPS-1, S-OPS-4, S-OPS-5]
+  level: L2
+  check: manual
+  evidence: ADR
+- id: G0-11
+  gate: G0
+  title: Không còn câu hỏi mở **chặn**
+  rules: [R-PRE-7]
+  level: L1
+  check: manual
+  evidence: '`docs/STATE.md`'
+- id: G0-12
+  gate: G0
+  title: Người có quyền quyết định xác nhận phạm vi — **ghi trong repo**
+  rules: []
+  level: L0
+  check: manual
+  evidence: chữ ký trong gate record
+- id: G0-13
+  gate: G0
+  title: '`GATES_EFFECTIVE.md` đã sinh từ profile'
+  rules: []
+  level: L1
+  check: manual
+  evidence: '`docs/GATES_EFFECTIVE.md`'
+- id: G1A-1
+  gate: G1A
+  title: Dựng từ máy sạch bằng một lệnh, trong ≤ {setup_time}
+  rules: [R-DEV-1, R-DEV-2]
+  level: L1
+  check: manual
+  evidence: ghi thời gian trong gate record
+- id: G1A-2
+  gate: G1A
+  title: 'CI: lint + test + quét secret + quét lỗ hổng dependency; branch protection chặn merge khi đỏ'
+  rules: [S-TEST-3, S-SEC-1, S-SEC-9]
+  level: L1
+  check: auto
+  evidence: link CI, ảnh cài đặt branch protection
+- id: G1A-3
+  gate: G1A
+  title: Kiểm tra ranh giới module trong CI
+  rules: [R-DEP-6]
+  level: L2
+  check: auto
+  evidence: job CI
+- id: G1A-4
+  gate: G1A
+  title: Mỗi module có README contract + owner
+  rules: []
+  level: L1
+  check: manual
+  evidence: '`src/modules/*/README.md`'
+- id: G1A-5
+  gate: G1A
+  title: '`.env.example` đủ; không secret trong repo; pre-commit quét secret'
+  rules: [R-DEV-6, S-SEC-1]
+  level: L0
+  check: auto
+  evidence: pre-commit config
+- id: G1A-6
+  gate: G1A
+  title: Error model, logging, validation, auth middleware, UoW dùng chung có sẵn
+  rules: [S-ERR-1, S-CON-1]
+  level: L1
+  check: manual
+  evidence: '`src/shared/`'
+  note: 'UoW dùng chung: `02` §4'
+- id: G1A-7
+  gate: G1A
+  title: '`AGENTS.md` phản ánh stack thực'
+  rules: [R-AI-11]
+  level: L0
+  check: manual
+  evidence: '`AGENTS.md`'
+- id: G1A-8
+  gate: G1A
+  title: Migration chạy tiến được trên DB trống
+  rules: [R-DEP-8]
+  level: L1
+  check: auto
+  evidence: job CI
+- id: G1A-9
+  gate: G1A
+  title: CODEOWNERS bảo vệ `shared/`, `*/api/`, migrations, `ops/`, `.github/`, lockfile
+  rules: [R-AI-2]
+  level: L1
+  check: auto
+  evidence: '`.github/CODEOWNERS`'
+  solo_alt: 'Solo: agent commit/mở PR bằng tài khoản bot riêng, người approve; PR do chính người viết đi qua ruleset bypass có log + job CI `protected-paths-check` (PROFILE §5)'
+- id: G1A-10
+  gate: G1A
+  title: CI kiểm tra kích thước file/PR (bỏ qua file sinh tự động, migration, fixture)
+  rules: [R-SUS-1]
+  level: L2
+  check: auto
+  evidence: job CI
+- id: G1A-11
+  gate: G1A
+  title: 'CI: PR thêm/bỏ dependency **trực tiếp** (đổi manifest) phải dẫn ADR; bump phiên bản bởi bot/nhịp cập nhật được miễn'
+  rules: [R-AI-8, R-SUS-5]
+  level: L1
+  check: auto
+  evidence: job CI `manifest-change-requires-adr`
+- id: G1A-12
+  gate: G1A
+  title: Công cụ/agent AI chạy trong sandbox hoặc môi trường dev, không có credential prod; file secret (.env…) bị loại khỏi ngữ cảnh AI; lệnh phá hủy cần duyệt
+  rules: [R-AI-12, R-AI-14]
+  level: L1
+  check: manual
+  evidence: cấu hình công cụ AI + danh sách quyền
+- id: G1A-13
+  gate: G1A
+  title: CI cảnh báo khi test bị xóa hoặc thêm skip; PR đó cần nhãn duyệt
+  rules: [R-AI-3]
+  level: L1
+  check: auto
+  evidence: job CI `test-deletion-guard`
+- id: G1B-1
+  gate: G1B
+  title: CI xanh (lint, test, ranh giới, secret, dependency)
+  rules: [S-TEST-3, R-AI-4]
+  level: L1
+  check: auto
+  evidence: PR (CI + checklist)
+- id: G1B-2
+  gate: G1B
+  title: Mỗi AC có test; ca lỗi/biên chính có test; test đạt R-AI-9
+  rules: [NT-01, R-AI-9]
+  level: L1
+  check: manual
+  evidence: PR (CI + checklist)
+  pr_template: true
+- id: G1B-3
+  gate: G1B
+  when: PR sửa/xóa test
+  title: Không sửa/skip/xóa test để qua (hoặc có lý do + người duyệt)
+  rules: [R-AI-3]
+  level: L0
+  check: auto+manual
+  evidence: PR (CI + checklist)
+  pr_template: true
+  note: CI cảnh báo test bị xóa/skip (G1A-13) từ L1
+- id: G1B-4
+  gate: G1B
+  when: PR đổi dependency
+  title: Không thêm/bỏ dependency trực tiếp, hoặc có ADR + xác minh package
+  rules: [R-AI-8, R-SUS-5]
+  level: L1
+  check: auto+manual
+  evidence: PR (CI + checklist)
+  pr_template: true
+  note: CI kiểm manifest (G1A-11)
+- id: G1B-5
+  gate: G1B
+  title: Không đụng ngoài phạm vi; đường dẫn bảo vệ được CODEOWNER duyệt
+  rules: [R-AI-1, R-AI-2]
+  level: L1
+  check: auto
+  evidence: PR (CI + checklist)
+  note: CODEOWNERS (G1A-9)
+- id: G1B-6
+  gate: G1B
+  title: Validate backend; authz backend; không secret
+  rules: [S-DATA-1, S-SEC-2, S-SEC-1]
+  level: L1
+  check: auto+manual
+  evidence: PR (CI + checklist)
+  pr_template: true
+  note: secret scan tự động
+- id: G1B-7
+  gate: G1B
+  when: PR ghi/sửa dữ liệu
+  title: 'Thao tác nhiều bước thay đổi dữ liệu nằm trong transaction (xuyên module: UoW)'
+  rules: [S-CON-1]
+  level: L1
+  check: manual
+  evidence: PR (CI + checklist)
+  pr_template: true
+- id: G1B-8
+  gate: G1B
+  when: PR có UI
+  title: UI đủ trạng thái, khóa nút khi xử lý, đã xem trên thiết bị mục tiêu
+  rules: [S-UX-1, S-UX-2, S-UX-3, S-UX-4]
+  level: L1
+  check: manual
+  evidence: PR (CI + checklist)
+  pr_template: true
+- id: G1B-9
+  gate: G1B
+  when: PR gọi dịch vụ ngoài
+  title: Gọi ngoài có timeout/retry/fallback
+  rules: [S-ERR-3]
+  level: L2
+  check: manual
+  evidence: PR (CI + checklist)
+  pr_template: true
+- id: G1B-10
+  gate: G1B
+  title: Log đủ chẩn đoán, không lộ PII/secret
+  rules: [S-OBS-1]
+  level: L1
+  check: manual
+  evidence: PR (CI + checklist)
+  pr_template: true
+- id: G1B-11
+  gate: G1B
+  when: PR đổi schema
+  title: Migration expand/contract, forward-only
+  rules: [R-EXP-4, S-OPS-5]
+  level: L1
+  check: manual
+  evidence: PR (CI + checklist)
+  pr_template: true
+- id: G1B-12
+  gate: G1B
+  title: Một người **hiểu** code đã review
+  rules: [R-AI-7]
+  level: L1
+  check: auto
+  evidence: PR (CI + checklist)
+  solo_alt: 'Solo: PR của agent (tài khoản bot) do người approve; PR do người viết: self-review sau ≥ 12 giờ theo checklist + nhãn `reviewed-self` + review AI độc lập'
+  note: required review
+- id: G1B-13
+  gate: G1B
+  title: Tài liệu bị ảnh hưởng đã cập nhật
+  rules: [F-4]
+  level: L1
+  check: auto+manual
+  evidence: PR (CI + checklist)
+  pr_template: true
+  note: CI cảnh báo khi src đổi mà docs không đổi
+- id: G1B-14
+  gate: G1B
+  title: Giả định + ca chưa xử lý từ AI đã xử lý hoặc ghi ASM/DEBT
+  rules: [R-AI-6]
+  level: L1
+  check: manual
+  evidence: PR (CI + checklist)
+  pr_template: true
+- id: G1B-15
+  gate: G1B
+  title: PR trong giới hạn kích thước hoặc có giải thích
+  rules: [R-SUS-1]
+  level: L1
+  check: manual
+  evidence: PR (CI + checklist)
+  pr_template: true
+  note: tự động từ L2 (G1A-10)
+- id: G1B-16
+  gate: G1B
+  when: PR chạm code gọi LLM
+  title: 'Tính năng LLM: đầu vào prompt và đầu ra model được coi là không tin cậy (tách chỉ dẫn/dữ liệu, validate schema, không thực thi trực tiếp)'
+  rules: [S-LLM-1, S-LLM-2]
+  level: L1
+  check: manual
+  evidence: PR (CI + checklist)
+  llm_only: true
+  pr_template: true
+- id: G1B-17
+  gate: G1B
+  when: PR chạm tài nguyên khan hiếm/tiền/kho
+  title: Tài nguyên khan hiếm có cơ chế đồng thời; không dual write; luồng tiền/kho có test đồng thời
+  rules: [S-CON-2, S-CON-3, S-CON-4, S-CON-6]
+  level: L2
+  check: manual
+  evidence: PR (CI + checklist)
+  pr_template: true
+- id: G1B-18
+  gate: G1B
+  when: PR chạm công cụ của model
+  title: Công cụ model được gọi theo allowlist, quyền tối thiểu; hành động có hậu quả cần người xác nhận
+  rules: [S-LLM-3]
+  level: L2
+  check: manual
+  evidence: PR (CI + checklist)
+  llm_only: true
+  pr_template: true
+- id: G1B-19
+  gate: G1B
+  title: Mô tả PR nêu lệnh test đã chạy ở local; "xong" chỉ tính khi CI xanh
+  rules: [R-AI-13, R-AI-4]
+  level: L1
+  check: manual
+  evidence: PR (CI + checklist)
+  pr_template: true
+- id: G1C-1
+  gate: G1C
+  title: Toàn bộ test xanh trên môi trường giống production (DB thật trong container)
+  rules: [S-TEST-1, NT-02]
+  level: L1
+  check: auto
+  evidence: link CI
+- id: G1C-2
+  gate: G1C
+  title: Test đồng thời cho tiền/kho/số dư/slot
+  rules: [S-CON-4]
+  level: L2
+  check: auto
+  evidence: job/test report
+- id: G1C-3
+  gate: G1C
+  title: Load test đạt {load_factor}× tải kỳ vọng, p95 ≤ {p95_target}, lỗi 5xx < {error_rate_max}; điểm nghẽn đã xác định
+  rules: [S-TEST-6]
+  level: L2
+  check: auto+manual
+  evidence: báo cáo load test
+- id: G1C-4
+  gate: G1C
+  title: UX trên thiết bị/trình duyệt mục tiêu của profile ({ux_targets})
+  rules: [S-UX-4]
+  level: L1
+  check: manual
+  evidence: ảnh/ghi chú
+- id: G1C-5
+  gate: G1C
+  title: Ma trận phân quyền được test (cả ca bị từ chối)
+  rules: [S-SEC-3]
+  level: L2
+  check: auto
+  evidence: test report
+- id: G1C-6
+  gate: G1C
+  title: Checklist bảo mật (các rule mục D của `03` áp dụng cho mức project) đã tick; quét secret/dependency sạch
+  rules: [S-SEC-12]
+  level: L1
+  check: auto+manual
+  evidence: gate record
+- id: G1C-7
+  gate: G1C
+  title: Threat model cập nhật + đánh giá độc lập
+  rules: [S-SEC-12]
+  level: L3
+  check: manual
+  evidence: '`docs/threat-model.md`, báo cáo'
+- id: G1C-8
+  gate: G1C
+  title: Ranh giới module sạch; vượt giới hạn đều có giải thích
+  rules: [R-DEP-6, R-SUS-1]
+  level: L2
+  check: auto
+  evidence: job CI
+- id: G1C-9
+  gate: G1C
+  title: Không tài liệu sống nào STALE (`check_doc_freshness.py --strict`)
+  rules: [F-5]
+  level: L1
+  check: auto
+  evidence: output `check_doc_freshness.py`
+- id: G1C-10
+  gate: G1C
+  title: Nợ & rủi ro còn lại có chủ và hạn
+  rules: [R-SUS-4]
+  level: L1
+  check: manual
+  evidence: '`docs/RISKS_AND_DEBT.md`'
+- id: G1C-11
+  gate: G1C
+  title: Thử onboarding (người mới hoặc máy sạch ở chế độ solo)
+  rules: [R-SUS-8]
+  level: L2
+  check: manual
+  evidence: gate record
+  solo_alt: 'Solo: dựng lại từ máy/container sạch chỉ theo README, ghi chỗ vấp'
+- id: G1C-12
+  gate: G1C
+  title: UAT với người nghiệp vụ, dữ liệu thật hoặc giống thật
+  rules: []
+  level: L1
+  check: manual
+  evidence: biên bản/chữ ký trong gate record
+- id: G1C-13
+  gate: G1C
+  title: Eval set của tính năng LLM đạt ngưỡng (nếu có)
+  rules: [S-LLM-4]
+  level: L2
+  check: auto
+  evidence: báo cáo eval
+  llm_only: true
+- id: G1C-14
+  gate: G1C
+  title: Chèn lỗi / mutation testing cho logic lõi ({mutation_testing})
+  rules: [R-AI-10]
+  level: L2
+  check: auto+manual
+  evidence: báo cáo
+- id: G1C-15
+  gate: G1C
+  title: Thử dưới mạng chậm/chập chờn và với độ trễ giả lập giữa app và DB (lộ N+1, race)
+  rules: [S-UX-5, R-DEV-10, NT-02]
+  level: L2
+  check: auto+manual
+  evidence: ghi chú/ảnh + kết quả chạy với độ trễ
+- id: G2-1
+  gate: G2
+  group: Hạ tầng & phát hành
+  title: CI/CD deploy staging → prod bằng cùng artifact
+  rules: [S-OPS-2, R-DEPLOY-1]
+  level: L1
+  check: auto
+  evidence: link pipeline
+- id: G2-2
+  gate: G2
+  group: Hạ tầng & phát hành
+  title: Biến môi trường prod khớp `ENV_INVENTORY.md`; không secret trong repo/image/log
+  rules: [S-SEC-1]
+  level: L1
+  check: auto+manual
+  evidence: output kiểm tra
+- id: G2-3
+  gate: G2
+  group: Hạ tầng & phát hành
+  title: HTTPS hợp lệ, header bảo mật, CORS chặt, cổng thừa đã đóng
+  rules: [S-SEC-10]
+  level: L1
+  check: auto
+  evidence: báo cáo quét
+  note: (scanner)
+- id: G2-4
+  gate: G2
+  group: Hạ tầng & phát hành
+  title: Restart policy, giới hạn tài nguyên, health check
+  rules: [S-OBS-3, S-OBS-6]
+  level: L1
+  check: manual
+  evidence: cấu hình trong `ops/`
+- id: G2-5
+  gate: G2
+  group: Hạ tầng & phát hành
+  title: Staging đã chạy smoke + e2e + UAT
+  rules: [S-OPS-1]
+  level: L2
+  check: auto+manual
+  evidence: link CI
+- id: G2-6
+  gate: G2
+  group: Hạ tầng & phát hành
+  title: Rollback code + dữ liệu **đã diễn tập**
+  rules: [S-OPS-5]
+  level: L2
+  check: manual
+  evidence: thời gian rollback trong gate record
+- id: G2-7
+  gate: G2
+  group: Hạ tầng & phát hành
+  title: Deploy không gián đoạn hoặc cửa sổ bảo trì đã thông báo
+  rules: [S-OPS-3]
+  level: L2
+  check: manual
+  evidence: thông báo bảo trì / cấu hình deploy
+- id: G2-8
+  gate: G2
+  group: Dữ liệu
+  title: Backup tự động, lưu ngoài máy chủ chính
+  rules: [S-OPS-4]
+  level: L1
+  check: manual
+  evidence: cấu hình
+- id: G2-9
+  gate: G2
+  group: Dữ liệu
+  title: Restore thử thành công; đạt RPO {rpo} / RTO {rto}
+  rules: [S-OPS-4]
+  level: L1
+  check: manual
+  evidence: thời gian đo được
+- id: G2-10
+  gate: G2
+  group: Dữ liệu
+  title: Migration dữ liệu cũ chạy thử trên bản sao + đối chiếu số liệu
+  rules: []
+  level: L2
+  check: manual
+  evidence: báo cáo đối chiếu
+- id: G2-11
+  gate: G2
+  group: Dữ liệu
+  title: Không còn dữ liệu seed/test; tài khoản mặc định đã xóa/đổi
+  rules: []
+  level: L1
+  check: manual
+  evidence: kết quả truy vấn kiểm tra dữ liệu/tài khoản
+- id: G2-12
+  gate: G2
+  group: Hiệu năng & ổn định
+  title: Load test đạt ngưỡng profile ({load_factor}×, p95 ≤ {p95_target}); kế thừa G1C-3 nếu hạ tầng không đổi
+  rules: [S-TEST-6]
+  level: L2
+  check: auto
+  evidence: báo cáo
+- id: G2-13
+  gate: G2
+  group: Hiệu năng & ổn định
+  title: Pool DB, timeout, bộ nhớ cấu hình theo số đo
+  rules: [S-CON-5]
+  level: L2
+  check: manual
+  evidence: cấu hình + số đo tham chiếu
+- id: G2-14
+  gate: G2
+  group: Hiệu năng & ổn định
+  title: Thử DB/dịch vụ ngoài chậm hoặc chết (chaos cơ bản)
+  rules: [S-ERR-3]
+  level: L3
+  check: manual
+  evidence: báo cáo
+- id: G2-15
+  gate: G2
+  group: Bảo mật
+  title: Quét lỗ hổng dependency/image sạch (hoặc EXC)
+  rules: [S-SEC-9]
+  level: L1
+  check: auto
+  evidence: báo cáo
+- id: G2-16
+  gate: G2
+  group: Bảo mật
+  title: Không endpoint debug/admin mở ra ngoài
+  rules: [S-SEC-2]
+  level: L1
+  check: manual
+  evidence: danh sách route/endpoint đã rà
+- id: G2-17
+  gate: G2
+  group: Bảo mật
+  title: Rate limit, chống brute force bật
+  rules: [S-SEC-6]
+  level: L2
+  check: manual
+  evidence: cấu hình rate limit + kết quả thử
+- id: G2-18
+  gate: G2
+  group: Bảo mật
+  title: Audit log hoạt động; log không lộ PII/secret
+  rules: [S-SEC-8, S-OBS-1]
+  level: L2
+  check: manual
+  evidence: mẫu log
+- id: G2-19
+  gate: G2
+  group: Bảo mật
+  title: Rà soát tuân thủ dữ liệu cá nhân
+  rules: [S-SEC-7]
+  level: L2
+  check: manual
+  evidence: checklist
+- id: G2-20
+  gate: G2
+  group: Bảo mật
+  title: Đánh giá bảo mật độc lập, lỗi nghiêm trọng đã xử lý
+  rules: [S-SEC-12]
+  level: L3
+  check: manual
+  evidence: báo cáo
+- id: G2-21
+  gate: G2
+  group: Bảo mật
+  title: Công cụ/agent AI không có credential prod
+  rules: [R-AI-12]
+  level: L1
+  check: manual
+  evidence: danh sách quyền
+- id: G2-22
+  gate: G2
+  group: Quan sát & vận hành
+  title: Log tập trung, tìm được theo correlation id
+  rules: [S-OBS-2]
+  level: L2
+  check: manual
+  evidence: truy vấn log mẫu theo correlation id
+- id: G2-23
+  gate: G2
+  group: Quan sát & vận hành
+  title: Dashboard + alert theo ngưỡng profile ({alert_thresholds}), đã thử bắn
+  rules: [S-OBS-4, S-OBS-5]
+  level: L2
+  check: manual
+  evidence: ảnh alert test
+- id: G2-24
+  gate: G2
+  group: Quan sát & vận hành
+  title: '`RUNBOOK.md` đủ (start/stop, deploy, rollback, sự cố, liên hệ); RUNBOOK/ENV_INVENTORY/DECISIONS không `STALE`'
+  rules: [F-5]
+  level: L1
+  check: auto+manual
+  evidence: output freshness
+- id: G2-25
+  gate: G2
+  group: Quan sát & vận hành
+  title: Người trực & kênh sự cố đã xác định
+  rules: []
+  level: L2
+  check: manual
+  evidence: RUNBOOK §5
+  solo_alt: 'Solo: alert về điện thoại cá nhân + giờ hỗ trợ công bố cho người dùng'
+- id: G2-26
+  gate: G2
+  group: Con người & kinh doanh
+  title: UAT được người nghiệp vụ xác nhận
+  rules: []
+  level: L1
+  check: manual
+  evidence: chữ ký trong gate record
+- id: G2-27
+  gate: G2
+  group: Con người & kinh doanh
+  title: Kế hoạch go-live + tiêu chí dừng/rollback
+  rules: [R-DEPLOY-4]
+  level: L2
+  check: manual
+  evidence: gate record
+- id: G2-28
+  gate: G2
+  group: Con người & kinh doanh
+  title: Thông báo người dùng + kênh hỗ trợ
+  rules: []
+  level: L2
+  check: manual
+  evidence: nội dung thông báo
+- id: G2-29
+  gate: G2
+  group: Con người & kinh doanh
+  title: Smoke test sau deploy chạy bằng một lệnh
+  rules: [S-TEST-5]
+  level: L1
+  check: auto
+  evidence: lệnh
+- id: G2-30
+  gate: G2
+  group: Con người & kinh doanh
+  title: 'Tính năng LLM: ghim phiên bản model, timeout/fallback, giới hạn chi phí token'
+  rules: [S-LLM-5, S-LLM-6]
+  level: L1
+  check: manual
+  evidence: ADR + cấu hình
+  llm_only: true
+- id: G2-31
+  gate: G2
+  group: Con người & kinh doanh
+  title: 'Tính năng LLM: chính sách dữ liệu gửi nhà cung cấp, điều khoản lưu trữ, log prompt che PII'
+  rules: [S-LLM-7]
+  level: L2
+  check: manual
+  evidence: ADR
+  llm_only: true
+- id: G2-32
+  gate: G2
+  group: Con người & kinh doanh
+  title: 'Kế hoạch rollback code + bù trừ dữ liệu được viết trong RUNBOOK (diễn tập: G2-6)'
+  rules: [S-OPS-5]
+  level: L1
+  check: manual
+  evidence: RUNBOOK §2
+- id: G3H-1
+  gate: G3H
+  title: Luồng sống còn hoạt động trên prod (smoke + kiểm tay)
+  rules: [S-TEST-5]
+  level: L1
+  check: auto+manual
+  evidence: kết quả smoke + ghi chú kiểm tay
+- id: G3H-2
+  gate: G3H
+  title: Không alert nghiêm trọng tồn đọng; tỉ lệ lỗi dưới {error_rate_max}
+  rules: [S-OBS-5]
+  level: L2
+  check: manual
+  evidence: ảnh dashboard/alert
+- id: G3H-3
+  gate: G3H
+  title: Backup đầu tiên sau go-live thành công
+  rules: [S-OPS-4]
+  level: L1
+  check: manual
+  evidence: log backup
+- id: G3H-4
+  gate: G3H
+  title: Feedback ban đầu đã phân loại; hotfix (nếu có) đi qua G1B
+  rules: [R-RUN-4]
+  level: L1
+  check: manual
+  evidence: danh sách feedback đã phân loại
+- id: G3M-1
+  gate: G3M
+  title: Tài nguyên/chi phí trong dự kiến hoặc đã điều chỉnh có ADR
+  rules: [R-RUN-6]
+  level: L1
+  check: manual
+  evidence: số liệu tài nguyên/chi phí; ADR nếu điều chỉnh
+- id: G3M-2
+  gate: G3M
+  title: Restore thử sau go-live đạt RPO {rpo} / RTO {rto}
+  rules: [S-OPS-4]
+  level: L1
+  check: manual
+  evidence: thời gian restore đo được
+- id: G3M-3
+  gate: G3M
+  title: RUNBOOK cập nhật theo sự cố thật
+  rules: []
+  level: L1
+  check: manual
+  evidence: diff RUNBOOK
+- id: G3M-4
+  gate: G3M
+  title: Postmortem cho mọi sự cố đáng kể đã xong, hành động đã giao
+  rules: [R-RUN-2]
+  level: L2
+  check: manual
+  evidence: postmortem
+- id: G3M-5
+  gate: G3M
+  title: Không tài liệu sống nào `STALE` (F-5)
+  rules: [F-5]
+  level: L1
+  check: auto
+  evidence: output `check_doc_freshness.py --strict`
+- id: G3M-6
+  gate: G3M
+  title: Backlog nợ có thứ tự ưu tiên và ngân sách (T-08)
+  rules: [R-SUS-9]
+  level: L2
+  check: manual
+  evidence: '`docs/RISKS_AND_DEBT.md`'
+- id: G3M-7
+  gate: G3M
+  title: Profile còn đúng với tải/rủi ro thực tế; nếu không → cập nhật tham số, ghi bài học vào `docs/TAILORING_LESSONS.md`
+  rules: [R-RUN-6]
+  level: L1
+  check: manual
+  evidence: diff PROFILE + mục LES
+- id: G3Q-1
+  gate: G3Q
+  title: Diễn tập rollback + restore đạt
+  rules: [R-RUN-5, S-OPS-5]
+  level: L2
+  check: manual
+  evidence: thời gian rollback/restore đo được
+- id: G3Q-2
+  gate: G3Q
+  title: Dependency/bản vá cập nhật; không lỗ hổng nghiêm trọng tồn đọng
+  rules: [R-RUN-7, S-SEC-9]
+  level: L1
+  check: auto
+  evidence: báo cáo quét
+- id: G3Q-3
+  gate: G3Q
+  title: EXC hết hạn đã đóng hoặc gia hạn có lý do
+  rules: []
+  level: L1
+  check: manual
+  evidence: chỉ mục `docs/DECISIONS.md`
+- id: G3Q-4
+  gate: G3Q
+  title: 'Onboarding test đạt (solo: dựng lại từ máy sạch)'
+  rules: [R-SUS-8]
+  level: L2
+  check: manual
+  evidence: ghi chú chỗ vấp
+  solo_alt: 'Solo: dựng lại từ máy/container sạch chỉ theo README'
+- id: G3Q-5
+  gate: G3Q
+  title: Mức L và tham số profile còn đúng (người dùng/dữ liệu/rủi ro tăng → nâng mức)
+  rules: []
+  level: L1
+  check: manual
+  evidence: PROFILE (Last verified)
+- id: G3Q-6
+  gate: G3Q
+  title: Eval set LLM chạy lại trên model/prompt hiện tại (nếu có)
+  rules: [S-LLM-4]
+  level: L2
+  check: auto
+  evidence: báo cáo eval
+  llm_only: true

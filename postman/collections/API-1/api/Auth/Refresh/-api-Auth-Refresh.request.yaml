@@ -1,0 +1,34 @@
+$kind: http-request
+name: /api/Auth/Refresh
+description: ""
+url: "{{baseUrl}}/api/Auth/Refresh"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "refreshToken": "string",
+      "ipAddress": "string"
+    }
+  $type: |-
+    {
+      "type": "object",
+      "properties": {
+        "refreshToken": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ipAddress": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "refreshToken"
+      ],
+      "additionalProperties": false
+    }
+settings: {}
+examples: ./.resources/-api-Auth-Refresh.resources/examples
+order: 1000

@@ -1,0 +1,50 @@
+# Thay @owner-* bằng người/nhóm thật. Bật branch protection: "Require review from Code Owners".
+# Mục đích: cưỡng chế R-AI-2 bằng công cụ, không chỉ bằng lời dặn trong AGENTS.md.
+# SOLO (PROFILE §5): agent commit/mở PR bằng tài khoản bot (ví dụ @acme-ai-bot) — bot KHÔNG được là owner;
+#   người là owner duyệt PR của bot. PR do chính người viết: ruleset bypass có log + job CI `protected-paths-check`.
+
+*                              @owner-default
+
+# Kernel dùng chung & contract công khai của module (điều chỉnh theo cấu trúc T-02)
+/src/shared/                   @owner-tech-lead
+/src/modules/*/api/            @owner-tech-lead
+
+# Schema & migration
+**/migrations/                 @owner-tech-lead @owner-data
+
+# Hạ tầng, CI/CD, cấu hình repo
+/ops/                          @owner-ops
+/.github/                      @owner-tech-lead
+/tools/                        @owner-tech-lead
+
+# Dependency: manifest + lockfile
+package.json                   @owner-tech-lead
+package-lock.json              @owner-tech-lead
+pnpm-lock.yaml                 @owner-tech-lead
+yarn.lock                      @owner-tech-lead
+pyproject.toml                 @owner-tech-lead
+requirements*.txt              @owner-tech-lead
+poetry.lock                    @owner-tech-lead
+uv.lock                        @owner-tech-lead
+go.mod                         @owner-tech-lead
+go.sum                         @owner-tech-lead
+Cargo.toml                     @owner-tech-lead
+Cargo.lock                     @owner-tech-lead
+Gemfile                        @owner-tech-lead
+Gemfile.lock                   @owner-tech-lead
+composer.json                  @owner-tech-lead
+composer.lock                  @owner-tech-lead
+build.gradle*                  @owner-tech-lead
+gradle.lockfile                @owner-tech-lead
+pom.xml                        @owner-tech-lead
+
+# Tài liệu cấu hình project, vận hành & quyết định
+/docs/PROFILE.md               @owner-tech-lead
+/docs/GATES_EFFECTIVE.md       @owner-tech-lead
+/docs/playbook/                @owner-tech-lead
+/docs/DECISIONS.md             @owner-tech-lead
+/docs/RUNBOOK.md               @owner-ops
+/AGENTS.md                     @owner-tech-lead
+
+# Module lõi (ví dụ)
+/src/modules/payments/         @owner-payments @owner-security

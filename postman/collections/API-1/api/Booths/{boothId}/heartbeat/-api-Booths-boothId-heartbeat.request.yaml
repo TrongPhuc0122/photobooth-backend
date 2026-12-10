@@ -1,0 +1,29 @@
+$kind: http-request
+name: /api/Booths/:boothId/heartbeat
+description: ""
+url: "{{baseUrl}}/api/Booths/:boothId/heartbeat"
+method: POST
+pathVariables:
+  - key: boothId
+    value: 5e53ed21-ae01-478c-315f-14508e35917c
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      }
+body:
+  type: text
+  content: ""
+settings: {}
+examples: ./.resources/-api-Booths-boothId-heartbeat.resources/examples
+order: 1000

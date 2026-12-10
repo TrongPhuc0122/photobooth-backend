@@ -2,6 +2,7 @@ namespace Application.DTOs.Identites;
 
 public class CreateVideoDto
 {
-    public required Guid BoothId { get; set; }
+    // Lay tu token booth da xac thuc; gui kem thi phai khop
+    public Guid BoothId { get; set; }
     public required string InvoiceCode { get; set; }
 }

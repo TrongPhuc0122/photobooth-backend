@@ -1,0 +1,23 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/Branches?Status=2&BoothId=5e53ed21-ae01-478c-315f-14508e35917c&Take=1797426222&Index=6689&PageSize=6689&SortBy=string&SortDirection=string&Search=string"
+  method: GET
+  queryParams:
+    Status: "2"
+    BoothId: 5e53ed21-ae01-478c-315f-14508e35917c
+    Take: "1797426222"
+    Index: "6689"
+    PageSize: "6689"
+    SortBy: string
+    SortDirection: string
+    Search: string
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  body:
+    type: text
+    content: ""
+order: 1000

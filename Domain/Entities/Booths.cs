@@ -15,6 +15,9 @@ namespace Domain.Entities
         public int BranchId{ get; set; }
         public int? SettingId { get; set; }
         public string? Creator { get; set; }
+        // Secret xác thực/mã hoá kênh realtime, đã mã hoá bằng master key (xem Application/Services/BoothSecretStore.cs)
+        [MaxLength(200)]
+        public string? SecretCipher { get; set; }
         public DateTime CreatedAt{ get; set; } = DateTime.UtcNow;
 
         [ForeignKey("BranchId")]
@@ -30,5 +33,6 @@ namespace Domain.Entities
         public virtual ICollection<BoothError> BoothErrors { get; set; } = new List<BoothError>();
         public virtual ICollection<Photo> Photos { get; set; } = new List<Photo>();
         public virtual ICollection<SettingLog> SettingLogs { get; set; } = new List<SettingLog>();
+        public virtual BoothHardware? BoothHardware { get; set; }
     }
 }

@@ -1,0 +1,48 @@
+$kind: http-request
+name: /api/Auth/Register
+description: ""
+url: "{{baseUrl}}/api/Auth/Register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "userName": "string",
+      "email": "string",
+      "password": "string",
+      "fullName": "string",
+      "roleIds": [
+        "string",
+        "string"
+      ]
+    }
+  $type: |-
+    {
+      "type": "object",
+      "properties": {
+        "userName": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string"
+        },
+        "fullName": {
+          "type": "string"
+        },
+        "roleIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+settings: {}
+examples: ./.resources/-api-Auth-Register.resources/examples
+order: 1000

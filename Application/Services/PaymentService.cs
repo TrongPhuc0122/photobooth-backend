@@ -9,6 +9,7 @@ using Application.Interfaces.Commons;
 using Application.Services.Commons;
 using AutoMapper;
 using Domain.Entities;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Shared;
 using Shared.QueryParameter;
@@ -22,7 +23,7 @@ public class PaymentService : GenericService<Payment, PaymentDto, CreatePaymentD
     private readonly IGenericRepository<PaymentNotification, int> _notifyRepositpry;
     private readonly IEPAYClientService _epayClient;
     private readonly EpayOptions _options;
-    const int BOOTH_ID = 1;
+    private readonly ILogger<PaymentService> _logger;
     public PaymentService(
         IGenericRepository<Payment, int> repository,
         IGenericRepository<Booths, Guid> boothRepository,
@@ -30,29 +31,37 @@ public class PaymentService : GenericService<Payment, PaymentDto, CreatePaymentD
         IMapper mapper,
         IUnitOfWork unitOfWork,
         IOptions<EpayOptions> options,
-        IEPAYClientService ePAYClient
+        IEPAYClientService ePAYClient,
+        ILogger<PaymentService> logger
     ) : base(repository, mapper, unitOfWork)
     {
         _boothRepository = boothRepository;
         _notifyRepositpry = notifyRepository;
         _options = options.Value;
         _epayClient = ePAYClient;
+        _logger = logger;
     }
 
     public async Task<ServiceResult<PaymentDto>> CreatePayment(CreatePaymentDto dto, Guid BoothId)
     {
+        Booths booth;
+        try
+        {
+            booth = _boothRepository.GetSingleById(BoothId);
+        }
+        catch (KeyNotFoundException)
+        {
+            return ServiceResult<PaymentDto>.NotFound($"Không tồn tại BoothId = {BoothId}");
+        }
+
         Payment? payment = null;
         try
         {
-            var booth = _boothRepository.GetSingleById(BoothId);
-            if(booth == null)
-            {
-                return ServiceResult<PaymentDto>.NotFound($"Không tồn tại BoothId = {BoothId}");
-            }
             var nowVn = PaymentConstants.NowVn();
             payment = new Payment
             {
-                BoothPaymentId = BOOTH_ID,
+                Booth = booth,                              // gán FK BoothId thật (trước đây luôn null)
+                BoothPaymentId = booth.BoothPaymentId,      // trước đây hard-code = 1 cho mọi booth
                 Amount = dto.Amount,
                 Status = PaymentStatus.Created,
                 CreatedAt = nowVn,
@@ -60,40 +69,36 @@ public class PaymentService : GenericService<Payment, PaymentDto, CreatePaymentD
             _repository.Add(payment);
             await _unitOfWork.SaveChangesAsync();
 
-            var vnTimeZone = TimeZoneInfo.FindSystemTimeZoneById("SE Asia Standard Time");
             DateTime startDate = nowVn;
             DateTime endDate = nowVn.AddMinutes(15);
 
             var data_regis = new CreateRegisterReqDto
             {
-                map_id = GenRegisterMapId(BOOTH_ID),
+                map_id = GenRegisterMapId(booth.BoothPaymentId, payment.PaymentId),
                 amount = dto.Amount,
                 start_date = startDate.ToString("yyyyMMddHHmmss"),
                 end_date = endDate.ToString("yyyyMMddHHmmss"),
                 condition = "03",
                 customer_name = _options.CustomerName,
-                request_id = GenRequestId(_options.MerchantCode, BOOTH_ID),
+                request_id = GenRequestId(_options.MerchantCode, booth.BoothPaymentId),
                 bank_code = "BIDV"
             };
+            payment.map_id = data_regis.map_id;
 
             var registerResult = await _epayClient.RegisterAsync(data_regis);
 
             if (!registerResult.IsSuccess || registerResult.Data!.response_code != "00")
             {
- 
+                payment.Status = PaymentStatus.Failed;
+                await _unitOfWork.SaveChangesAsync();
                 return ServiceResult<PaymentDto>.InternalServerError(
                     registerResult.Data?.message ?? "Đăng ký DC thất bại 00");
             }
-            
+
             payment.account_no = registerResult.Data.account_no;
             payment.qr_rawdata = registerResult.Data.qr_dataRaw;
-            payment.map_id = data_regis.map_id;
             payment.Status = PaymentStatus.Pending;
             await _unitOfWork.SaveChangesAsync();
-
-            Console.WriteLine($"map_id = \"{data_regis.map_id}\"");
-            Console.WriteLine($"account_no = \"{payment.account_no}\"");
-            Console.ReadLine();
 
             var result = new PaymentDto
             {
@@ -101,11 +106,12 @@ public class PaymentService : GenericService<Payment, PaymentDto, CreatePaymentD
                 Status = payment.Status,
                 QR = payment.qr_rawdata
             };
-            
+
             return ServiceResult<PaymentDto>.Success(result);
         }
         catch(Exception ex)
         {
+            _logger.LogError(ex, "Lỗi tạo payment cho booth {BoothId}", BoothId);
             if(payment != null)
             {
                 payment.Status = PaymentStatus.Failed;
@@ -114,14 +120,15 @@ public class PaymentService : GenericService<Payment, PaymentDto, CreatePaymentD
                     var cancel = new CreateCancelDto
                     {
                         map_id = payment.map_id,
-                        request_id = GenRequestId(_options.MerchantCode, BOOTH_ID),
+                        request_id = GenRequestId(_options.MerchantCode, booth.BoothPaymentId),
                         account_no = payment.account_no
                     };
                     await _epayClient.CancelAsync(cancel);
                 }
                 await _unitOfWork.SaveChangesAsync();
             }
-            return ServiceResult<PaymentDto>.InternalServerError($"Lỗi tạo payment {ex}");
+            // Không trả ex ra client (lộ stack trace / cấu hình)
+            return ServiceResult<PaymentDto>.InternalServerError("Lỗi tạo payment");
         }
     }
 
@@ -172,25 +179,23 @@ public class PaymentService : GenericService<Payment, PaymentDto, CreatePaymentD
             return ServiceResult<PagedResult<PaymentFEDto>>.InternalServerError($"Lỗi truy vấn: {ex.Message}");
         }
     }
-    private string GenRegisterMapId(int boothId)
+    // map_id chứa PaymentId (duy nhất trong DB) -> không trùng giữa các booth hay các lần trong cùng một giây
+    private static string GenRegisterMapId(int boothPaymentId, int paymentId)
     {
-        string mapId = $"{boothId}_{DateTime.Now:yyMMdd_HHmmss}";
+        string mapId = $"{boothPaymentId}_{paymentId}_{PaymentConstants.NowVn():yyMMddHHmmss}";
 
         if (mapId.Length > 50)
-        {
-            Console.WriteLine(mapId.Length);
             throw new ArgumentException("Invalid map_id length");
-        }
 
         return mapId;
     }
-    private string GenRequestId(string merchant_code, int boothId)
+
+    // request_id phải duy nhất cho mỗi lần gọi EPAY (kể cả lệnh huỷ) -> đủ ngày giờ + chuỗi ngẫu nhiên
+    private static string GenRequestId(string merchant_code, int boothPaymentId)
     {
-        string request_id = $"{merchant_code}_{boothId}_{DateTime.Now:HHmmss}";
-        if(request_id.Length > 50){
-            Console.WriteLine(request_id.Length);
+        string request_id = $"{merchant_code}_{boothPaymentId}_{PaymentConstants.NowVn():yyMMddHHmmss}_{Guid.NewGuid().ToString("N")[..8]}";
+        if (request_id.Length > 50)
             throw new ArgumentException("Invalid request_id length");
-        }
         return request_id;
     }
 

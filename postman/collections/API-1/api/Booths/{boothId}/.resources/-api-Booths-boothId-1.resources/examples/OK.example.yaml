@@ -1,0 +1,25 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/Booths/:boothId"
+  method: PUT
+  headers:
+    Content-Type: application/json
+  pathVariables:
+    boothId: 5e53ed21-ae01-478c-315f-14508e35917c
+  body:
+    type: json
+    content: |-
+      {
+        "boothIp": "string",
+        "boothName": "string",
+        "branchCode": "string",
+        "brand": "string",
+        "creator": "string"
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  body:
+    type: text
+    content: ""
+order: 1000

@@ -1,0 +1,29 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/Frames"
+  method: PUT
+  headers:
+    Content-Type: application/json
+  pathVariables:
+    frameId: "6689"
+  body:
+    type: json
+    content: |-
+      {
+        "background": "string",
+        "frameName": "string",
+        "overlay": "string",
+        "topicIds": [
+          9545
+        ],
+        "branchCode": "string",
+        "branchName": "string",
+        "subject": "string"
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  body:
+    type: text
+    content: ""
+order: 1000
