@@ -11,6 +11,9 @@ variables:
   - key: bearerToken
     value: ""
     disabled: false
+  - key: refreshToken
+    value: ""
+    disabled: false
 auth:
   - id: 842586f7-2d07-4081-b5bd-eab72c402170
     type: bearer

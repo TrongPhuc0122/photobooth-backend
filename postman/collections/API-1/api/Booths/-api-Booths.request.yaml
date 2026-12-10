@@ -1,7 +1,7 @@
 $kind: http-request
 name: /api/Booths
 description: ""
-url: http://localhost:5092/api/Booths
+url: "{{baseUrl}}/api/Booths"
 method: GET
 body:
   type: text

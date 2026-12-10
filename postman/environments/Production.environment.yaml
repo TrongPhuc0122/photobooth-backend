@@ -1,4 +1,5 @@
 name: Production
 values:
   - key: baseUrl
-    value: ''
+    value: 'https://next.nhgorganization.com/server/photobooth'
+color: 0

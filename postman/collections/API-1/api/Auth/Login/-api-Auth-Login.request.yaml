@@ -1,7 +1,7 @@
 $kind: http-request
 name: /api/Auth/Login
 description: ""
-url: http://localhost:5092/api/Auth/Login
+url: "{{baseUrl}}/api/Auth/Login"
 method: POST
 headers:
   Content-Type: application/json
@@ -10,7 +10,7 @@ body:
   content: |-
     {
       "password": "Admin@123",
-      "userName": "Admin321"
+      "userName": "admin"
     }
   $type: |-
     {
@@ -36,7 +36,12 @@ body:
     }
 scripts:
   - type: afterResponse
-    code: pm.collectionVariables.set("bearerToken", pm.response.json().accessToken);
+    code: |-
+      if (pm.response.code === 200) {
+        const res = pm.response.json();
+        if (res.accessToken) pm.collectionVariables.set("bearerToken", res.accessToken);
+        if (res.refreshToken) pm.collectionVariables.set("refreshToken", res.refreshToken);
+      }
     language: text/javascript
 settings: {}
 examples: ./.resources/-api-Auth-Login.resources/examples

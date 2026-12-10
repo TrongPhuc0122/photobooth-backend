@@ -9,7 +9,7 @@ body:
   type: json
   content: |-
     {
-      "refreshToken": "string",
+      "refreshToken": "{{refreshToken}}",
       "ipAddress": "string"
     }
   $type: |-
@@ -29,6 +29,15 @@ body:
       ],
       "additionalProperties": false
     }
+scripts:
+  - type: afterResponse
+    code: |-
+      if (pm.response.code === 200) {
+        const res = pm.response.json();
+        if (res.accessToken) pm.collectionVariables.set("bearerToken", res.accessToken);
+        if (res.refreshToken) pm.collectionVariables.set("refreshToken", res.refreshToken);
+      }
+    language: text/javascript
 settings: {}
 examples: ./.resources/-api-Auth-Refresh.resources/examples
 order: 1000
