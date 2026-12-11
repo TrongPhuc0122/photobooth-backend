@@ -259,7 +259,8 @@ namespace Application.Services
 
         public async Task<ServiceResult> CreateError(Guid boothId, CreateBoothErrorDto dto)
         {
-            var booth = _repository.GetSingleById(boothId);
+            // GetSingleById nem KeyNotFoundException chu khong tra null
+            var booth = _repository.Query().FirstOrDefault(b => b.BoothId == boothId);
             if(booth == null)
             {
                 return ServiceResult<BoothErrorDto>.NotFound($"Không tìm thấy booth có id = {boothId}");

@@ -38,7 +38,7 @@ public class VideoService : GenericService<Video, VideoDto, CreateVideoDto, int>
         Invoice? invoice;
         try
         {
-            invoice = _invoiceRepository.GetSingleByCondition(i => i.InvoiceCode == dto.InvoiceCode);
+            invoice = _invoiceRepository.Query().FirstOrDefault(i => i.InvoiceCode == dto.InvoiceCode);
             if (invoice == null)
             {
                 return ServiceResult<VideoDto>.ValidationError("Không tồn tại hóa đơn");

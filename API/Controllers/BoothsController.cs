@@ -1,3 +1,5 @@
+using Shared.Constants;
+using API.Security;
 using Application.DTOs.Commons;
 using Application.DTOs.Identites.Booths;
 using Application.Interfaces;
@@ -10,6 +12,7 @@ namespace API.Controllers
     [Route("api/[controller]")]
     public class BoothsController : BaseController
     {
+        [Authorize(Policy = Permissions.BoothRead)]
         [HttpGet("options")]
         public IActionResult GetAllOptions()
         {
@@ -29,6 +32,7 @@ namespace API.Controllers
 
         // Cấp (hoặc cấp lại) secret cho booth dùng kênh realtime. Secret chỉ trả về MỘT lần: nhập vào cấu hình booth ngay.
         // Gọi lại sẽ thu hồi secret cũ, booth đang chạy phải cập nhật secret mới.
+        [Authorize(Policy = Permissions.BoothSecret)]
         [HttpPost("{boothId:Guid}/secret")]
         public async Task<IActionResult> RotateSecret([FromRoute] Guid boothId)
         {
@@ -47,6 +51,7 @@ namespace API.Controllers
             }
         }
         #region Booths
+        [Authorize(Policy = Permissions.BoothRead)]
         [HttpGet]
         public IActionResult GetAll([FromQuery] BoothQueryParameters parameters)
         {
@@ -54,6 +59,7 @@ namespace API.Controllers
             return ToActionResult(result);
         }
 
+        [Authorize(Policy = Permissions.BoothRead)]
         [HttpGet("{boothId:Guid}")]
         public IActionResult GetById([FromRoute] Guid boothId)
         {
@@ -61,6 +67,7 @@ namespace API.Controllers
             return ToActionResult(result);
         }
 
+        [Authorize(Policy = Permissions.BoothWrite)]
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CreateBoothDto model)
         {
@@ -68,6 +75,7 @@ namespace API.Controllers
             return ToActionResult(result);
         }
 
+        [Authorize(Policy = Permissions.BoothWrite)]
         [HttpPut("{boothId:Guid}")]
         public async Task<IActionResult> Update([FromRoute] Guid boothId, [FromBody] CreateBoothDto model)
         {
@@ -75,6 +83,7 @@ namespace API.Controllers
             return ToActionResult(result);
         }
 
+        [Authorize(Policy = Permissions.BoothDelete)]
         [HttpDelete("{boothId:Guid}")]
         public async Task<IActionResult> Delete([FromRoute] Guid boothId)
         {
@@ -84,14 +93,16 @@ namespace API.Controllers
         #endregion
 
         #region  BoothError
-        [AllowAnonymous] // TODO(SECURITY): endpoint cho booth, thay bang xac thuc booth (API key) truoc khi len production
+        [Authorize(AuthenticationSchemes = BoothAuthDefaults.Scheme)]
         [HttpPost("{boothId:Guid}/error")]
         public async Task<IActionResult> CreateError(Guid boothId, [FromBody] CreateBoothErrorDto dto)
         {
+            if (ForbidOtherBooth(boothId) is { } forbid) return forbid;
             var result = await _boothsService.CreateError(boothId, dto);
             return ToActionResult(result);
         }
 
+        [Authorize(Policy = Permissions.BoothRead)]
         [HttpGet("{boothId:Guid}/errors")]
         public IActionResult GetErrors([FromRoute] Guid boothId, [FromQuery] CommonQueryParameters parameters, [FromQuery] bool activeOnly = false)
         {
@@ -107,6 +118,7 @@ namespace API.Controllers
             }
         }
 
+        [Authorize(Policy = Permissions.BoothMaintain)]
         [HttpPut("error/fix")]
         public async Task<IActionResult> FixError([FromQuery] Guid boothId, [FromQuery] string cause)
         {
@@ -116,14 +128,16 @@ namespace API.Controllers
         #endregion
 
         #region  BoothsResources
-        [AllowAnonymous] // TODO(SECURITY): endpoint cho booth, thay bang xac thuc booth (API key) truoc khi len production
+        [Authorize(AuthenticationSchemes = BoothAuthDefaults.Scheme)]
         [HttpPut("{boothId:Guid}/resources")]
         public async Task<IActionResult> UpdateResources(Guid boothId, [FromQuery] int? paper, [FromQuery] int? ribbon)
         {
+            if (ForbidOtherBooth(boothId) is { } forbid) return forbid;
             var result = await _boothsService.UpdateResources(boothId, paper, ribbon);
             return ToActionResult(result);
         }
 
+        [Authorize(Policy = Permissions.BoothMaintain)]
         [HttpPut("{boothId:GUid}/resources/storage")]
         public async Task<IActionResult> SetBoothStorage(Guid boothId, [FromQuery] int? paperMax, [FromQuery] int? ribbonMax)
         {
@@ -133,10 +147,11 @@ namespace API.Controllers
         #endregion
 
         #region BoothHealth
-        [AllowAnonymous] // TODO(SECURITY): endpoint cho booth, thay bang xac thuc booth (API key) truoc khi len production
+        [Authorize(AuthenticationSchemes = BoothAuthDefaults.Scheme)]
         [HttpPost("{boothId:Guid}/heartbeat")]
         public async Task<IActionResult> GetHeartBeat (Guid boothId)
         {
+            if (ForbidOtherBooth(boothId) is { } forbid) return forbid;
             var result = await _boothsService.GetHeartBeat(boothId);
             return ToActionResult(result);
         }

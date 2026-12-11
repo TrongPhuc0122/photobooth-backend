@@ -11,7 +11,17 @@ namespace API.Security;
 public static class BoothAuthDefaults
 {
     public const string Scheme = "BoothHmac";
-    public const string BoothIdClaim = "booth_id";
+    public const string BoothIdClaim = Shared.Constants.Permissions.BoothIdClaim;
+
+    // Endpoint dung chung: admin (JWT) hoac booth (HMAC) deu goi duoc
+    public const string BoothOrUser = "Bearer," + Scheme;
+}
+
+public static class BoothClaimsExtensions
+{
+    // BoothId cua booth da xac thuc HMAC; null neu la user JWT / chua xac thuc
+    public static Guid? GetBoothId(this ClaimsPrincipal user)
+        => Guid.TryParse(user.FindFirst(BoothAuthDefaults.BoothIdClaim)?.Value, out var id) ? id : null;
 }
 
 // Xác thực booth bằng token HMAC-SHA256 trên kênh wss (xem Application/Security/BoothCrypto.cs).
@@ -39,12 +49,14 @@ public class BoothAuthenticationHandler : AuthenticationHandler<AuthenticationSc
 
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
     {
+        var token = ReadToken();
+        // Khong co token, hoac la JWT cua admin (3 phan) o endpoint dung chung => de scheme khac xu ly
+        if (string.IsNullOrEmpty(token) || token.Count(c => c == '.') != 3)
+            return Task.FromResult(AuthenticateResult.NoResult());
+
+        // Chi kiem tra HTTPS khi thuc su co token booth (khong ghi canh bao cho moi request cua admin)
         if (_security.RequireHttps && !Request.IsHttps)
             return Fail("Kênh booth bắt buộc HTTPS/wss");
-
-        var token = ReadToken();
-        if (string.IsNullOrEmpty(token))
-            return Task.FromResult(AuthenticateResult.NoResult());
 
         if (!BoothCrypto.TryParseAuthToken(token, out var boothId, out var ts, out var nonce, out var sig))
             return Fail("Token booth sai định dạng");

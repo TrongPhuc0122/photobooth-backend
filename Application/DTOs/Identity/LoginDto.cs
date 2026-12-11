@@ -13,9 +13,9 @@ namespace Application.DTOs.Identity
     public class LoginOtpDto
     {
         [Required(ErrorMessage = "Code cannot be empty")]
-        public string Code { get; set; }
+        public string Code { get; set; } = null!;
         [Required(ErrorMessage = "User name cannot be empty")]
-        public string UserName { get; set; }
+        public string UserName { get; set; } = null!;
         public string IpAddress { get; set; } = string.Empty;
     }
     public class RefreshTokenDto

@@ -2,14 +2,14 @@
 {
     public class CreateRoleDto
     {
-        public string Name { get; set; }
-        public string Description { get; set; }
-        public List<int> PermissionIds { get; set; }
-        public List<string> AccountIds { get; set; }
+        public string Name { get; set; } = null!;
+        public string Description { get; set; } = null!;
+        public List<int> PermissionIds { get; set; } = null!;
+        public List<string> AccountIds { get; set; } = null!;
     }
     public class RoleDto
     {
-        public string Id { get; set; }
+        public string Id { get; set; } = null!;
         public string Name { get; set; } = string.Empty;
         public string? Description { get; set; }
         public IEnumerable<PermissionDto>? Permissions { get; set; }

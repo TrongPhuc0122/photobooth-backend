@@ -1,3 +1,5 @@
+using Shared.Constants;
+using API.Security;
 using Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -16,7 +18,7 @@ namespace API.Controllers
             _settingService = settingService;
         }
 
-        [AllowAnonymous] // TODO(SECURITY): endpoint cho booth, thay bang xac thuc booth (API key) truoc khi len production
+        [Authorize(AuthenticationSchemes = BoothAuthDefaults.BoothOrUser, Policy = Permissions.SettingRead)]
         [HttpGet]
         public IActionResult GetSetting()
         {
@@ -24,7 +26,7 @@ namespace API.Controllers
             return ToActionResult(result);
         }
 
-        [AllowAnonymous] // TODO(SECURITY): endpoint cho booth, thay bang xac thuc booth (API key) truoc khi len production
+        [Authorize(AuthenticationSchemes = BoothAuthDefaults.BoothOrUser, Policy = Permissions.SettingRead)]
         [HttpGet("{id}")]
         public IActionResult GetSettingById(int id)
         {
@@ -32,6 +34,7 @@ namespace API.Controllers
             return ToActionResult(result);
         }
 
+        [Authorize(Policy = Permissions.SettingWrite)]
         [HttpPost]
         public async Task<IActionResult> CreateSetting([FromBody] CreateSettingDto dto)
         {
@@ -40,6 +43,7 @@ namespace API.Controllers
         }
 
         // Admin đổi cấu hình cho booth ngay lập tức: lưu gán setting + đẩy qua WebSocket (event "SettingChanged")
+        [Authorize(Policy = Permissions.SettingWrite)]
         [HttpPost("{id}/push")]
         public async Task<IActionResult> PushSetting(int id, [FromBody] PushSettingDto dto)
         {
@@ -47,10 +51,15 @@ namespace API.Controllers
             return ToActionResult(result);
         }
 
-        [AllowAnonymous] // TODO(SECURITY): endpoint cho booth, thay bang xac thuc booth (API key) truoc khi len production
+        [Authorize(AuthenticationSchemes = BoothAuthDefaults.Scheme)]
         [HttpPost("booth-info")]
         public async Task<IActionResult> BoothInfo([FromBody] CreateSettingLogDto dto)
         {
+            // BoothId lay tu token, khong tin body (giong BoothHub.ConfirmSetting)
+            var boothId = User.GetBoothId()!.Value;
+            if (dto.BoothId != Guid.Empty && dto.BoothId != boothId)
+                return StatusCode(StatusCodes.Status403Forbidden, new { Message = "BoothId không khớp với booth đã xác thực" });
+            dto.BoothId = boothId;
             var result = await _settingService.BoothInfor(dto);
             return ToActionResult(result);
         }

@@ -1,3 +1,5 @@
+using Shared.Constants;
+using API.Security;
 using Application.DTOs.Commons;
 using Application.DTOs.Identites;
 using Application.Interfaces;
@@ -17,6 +19,7 @@ namespace API.Controllers
             _invoiceService = invoiceService;
         }
 
+        [Authorize(Policy = Permissions.InvoiceRead)]
         [HttpGet]
         public IActionResult GetAll([FromQuery] InvoiceQueryParameters parameters)
         {
@@ -24,6 +27,7 @@ namespace API.Controllers
             return ToActionResult(result);
         }
 
+        [Authorize(Policy = Permissions.InvoiceRead)]
         [HttpGet("detail")]
         public IActionResult GetDetailAll([FromQuery] InvoiceQueryParameters parameters)
         {
@@ -31,6 +35,7 @@ namespace API.Controllers
             return ToActionResult(result);
         }
 
+        [Authorize(Policy = Permissions.InvoiceRead)]
         [HttpGet("{invoiceId:int}")]
         public IActionResult GetById([FromRoute] int invoiceId)
         {
@@ -38,6 +43,7 @@ namespace API.Controllers
             return ToActionResult(result);
         }
 
+        [Authorize(Policy = Permissions.InvoiceRead)]
         [HttpGet("detail/{invoiceId:int}")]
         public IActionResult GetDetailById([FromRoute] int invoiceId)
         {
@@ -45,10 +51,11 @@ namespace API.Controllers
             return ToActionResult(result);
         }
 
-        [AllowAnonymous] // TODO(SECURITY): endpoint cho booth, thay bang xac thuc booth (API key) truoc khi len production
+        [Authorize(AuthenticationSchemes = BoothAuthDefaults.Scheme)]
         [HttpPost("{boothId:Guid}")]
         public async Task<IActionResult> Create([FromRoute] Guid boothId, [FromBody] CreateInvoicesDto model)
         {
+            if (ForbidOtherBooth(boothId) is { } forbid) return forbid;
             var result = await _invoiceService.CreateInvoice(boothId, model);
             return ToActionResult(result);
         }

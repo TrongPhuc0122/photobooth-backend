@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authorization;
+using Shared.Constants;
 using Application.DTOs.Identites;
 using Microsoft.AspNetCore.Mvc;
 
@@ -13,6 +15,7 @@ public class SummeryController : BaseController
         _summeryService = summeryService;
     }
 
+    [Authorize(Policy = Permissions.DashboardRead)]
     [HttpGet]
     public IActionResult GetSummeryInfor()
     {

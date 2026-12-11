@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authorization;
+using Shared.Constants;
 using Application.DTOs.Commons;
 using Application.DTOs.Identites;
 using Application.Interfaces;
@@ -17,6 +19,7 @@ namespace API.Controllers
             _branchService = branchService;
         }
 
+        [Authorize(Policy = Permissions.BranchRead)]
         [HttpGet]
         public IActionResult GetAll([FromQuery]BranchQueryParameters parameters)
         {
@@ -24,6 +27,7 @@ namespace API.Controllers
             return ToActionResult(result);
         }
 
+        [Authorize(Policy = Permissions.BranchRead)]
         [HttpGet("{id:int}")]
         public IActionResult GetById([FromRoute] int id)
         {
@@ -31,6 +35,7 @@ namespace API.Controllers
             return ToActionResult(result);
         }
 
+        [Authorize(Policy = Permissions.BranchWrite)]
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CreateBranchDto model)
         {
@@ -38,6 +43,7 @@ namespace API.Controllers
             return ToActionResult(result);
         }
 
+        [Authorize(Policy = Permissions.BranchWrite)]
         [HttpPut("{id:int}")]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] CreateBranchDto model)
         {
@@ -45,12 +51,14 @@ namespace API.Controllers
             return ToActionResult(result);
         }
 
+        [Authorize(Policy = Permissions.BranchDelete)]
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
             var result = await _branchService.SoftDelete(id);
             return ToActionResult(result);
         }
+        [Authorize(Policy = Permissions.BranchRead)]
         [HttpGet("options")]
         public IActionResult GetOptions()
         {

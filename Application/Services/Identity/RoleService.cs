@@ -91,8 +91,9 @@ namespace Application.Services.Identity
 
         public override async Task<ServiceResult<RoleDto>> UpdateAsync(string id, CreateRoleDto dto)
         {
-            var existingRole = _repository.GetSingleById(id);
-            if (existingRole == null) return ServiceResult<RoleDto>.NotFound(ErrorMessages.RoleNotFound);
+            ApplicationRole existingRole;
+            try { existingRole = _repository.GetSingleById(id); }
+            catch (KeyNotFoundException) { return ServiceResult<RoleDto>.NotFound(ErrorMessages.RoleNotFound); }
             _mapper.Map(dto, existingRole);
             var validationResult = ValidateEntity(existingRole);
             if (!validationResult.IsSuccess) return ServiceResult<RoleDto>.Error(validationResult.Message);

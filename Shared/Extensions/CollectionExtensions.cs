@@ -46,12 +46,12 @@ namespace Shared.Extensions
             return enumerable != null && enumerable.Any();
         }
 
-        public static T SafeFirst<T>(this IEnumerable<T> enumerable) where T : class
+        public static T? SafeFirst<T>(this IEnumerable<T> enumerable) where T : class
         {
             return enumerable?.FirstOrDefault();
         }
 
-        public static T SafeLast<T>(this IEnumerable<T> enumerable) where T : class
+        public static T? SafeLast<T>(this IEnumerable<T> enumerable) where T : class
         {
             return enumerable?.LastOrDefault();
         }

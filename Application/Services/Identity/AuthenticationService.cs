@@ -17,6 +17,7 @@ namespace Application.Services.Identity
         private readonly IGenericRepository<RefreshToken, int> _refreshTokenRepository;
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly RoleManager<ApplicationRole> _roleManager;
         private readonly INotificationService _notificationService;
         private readonly IJwtTokenService _jwtTokenService;
         private readonly IConfiguration _configuration;
@@ -26,6 +27,7 @@ namespace Application.Services.Identity
         public AuthenticationService(SignInManager<ApplicationUser> signInManager,
             IGenericRepository<RefreshToken, int> refreshTokenRepository,
             UserManager<ApplicationUser> userManager,
+            RoleManager<ApplicationRole> roleManager,
             INotificationService notificationService,
             IJwtTokenService jwtTokenService,
             IConfiguration configuration,
@@ -37,6 +39,7 @@ namespace Application.Services.Identity
             _signInManager = signInManager;
             _configuration = configuration;
             _userManager = userManager;
+            _roleManager = roleManager;
             _unitOfWork = unitOfWork;
             _mapper = mapper;
         }
@@ -46,6 +49,14 @@ namespace Application.Services.Identity
             var user = await _userManager.FindByNameAsync(userName);
             if (user == null) return ServiceResult<AccountDto>.Error(ErrorMessages.UserNotFound);
             var accountDto = _mapper.Map<AccountDto>(user);
+
+            // Mapping bo qua Roles: tu dien vai tro de FE an/hien giao dien theo quyen
+            var roleNames = await _userManager.GetRolesAsync(user);
+            accountDto.Roles = _roleManager.Roles
+                .Where(r => r.Name != null && roleNames.Contains(r.Name))
+                .Select(r => new RoleDto { Id = r.Id, Name = r.Name!, Description = r.Description })
+                .ToList();
+
             return ServiceResult<AccountDto>.Success(accountDto);
         }
 
@@ -97,7 +108,7 @@ namespace Application.Services.Identity
                 }
                 return ServiceResult<AuthenticationResult>.Success(new AuthenticationResult()
                 {
-                    UserName = user.UserName,
+                    UserName = user.UserName ?? string.Empty,
                     TwoFactorEnabled = true
                 });
             }
@@ -107,7 +118,7 @@ namespace Application.Services.Identity
             {
                 AccessToken = tokens.Item1,
                 RefreshToken = tokens.Item2,
-                UserName = user.UserName
+                UserName = user.UserName ?? string.Empty
             });
         }
 
@@ -129,12 +140,16 @@ namespace Application.Services.Identity
 
         public async Task<ServiceResult<AuthenticationResult>> RefreshTokenAsync(RefreshTokenDto request)
         {
-            var storedRefreshToken = _refreshTokenRepository.GetSingleByCondition(rt => rt.Token == request.RefreshToken
-                                             && rt.IsActive
-                                             && rt.ExpiryDate > DateTime.UtcNow, ["User"]);
-
-            if (storedRefreshToken == null)
+            RefreshToken storedRefreshToken;
+            try
             {
+                storedRefreshToken = _refreshTokenRepository.GetSingleByCondition(rt => rt.Token == request.RefreshToken
+                                                 && rt.IsActive
+                                                 && rt.ExpiryDate > DateTime.UtcNow, ["User"]);
+            }
+            catch (KeyNotFoundException)
+            {
+                // Token sai / het han / da thu hoi => 400 thay vi 500
                 return ServiceResult<AuthenticationResult>.Error(ErrorMessages.InvalidRefreshToken);
             }
 
@@ -183,7 +198,7 @@ namespace Application.Services.Identity
             if (!sendEmailResult.IsSuccess) return ServiceResult.Error(ErrorMessages.SendEmailFailed);
             return ServiceResult<AuthenticationResult>.Success(new AuthenticationResult()
             {
-                UserName = user.UserName,
+                UserName = user.UserName ?? string.Empty,
                 TwoFactorEnabled = true
             });
         }
@@ -261,11 +276,15 @@ namespace Application.Services.Identity
 
         public async Task<ServiceResult> ResetPasswordAsync(ResetPasswordDto resetPasswordDto)
         {
+            // Endpoint an danh: username sai va token sai tra cung 1 loi, khong lo tai khoan nao ton tai
             var user = await _userManager.FindByNameAsync(resetPasswordDto.UserName);
-            if (user == null) return ServiceResult.Error(ErrorMessages.UserNotFound);
+            const string invalidToken = "Token đặt lại mật khẩu không hợp lệ hoặc đã hết hạn";
+            if (user == null) return ServiceResult.Error(invalidToken);
             var result = await _userManager.ResetPasswordAsync(user, resetPasswordDto.Token, resetPasswordDto.Password);
             if (!result.Succeeded)
             {
+                if (result.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.InvalidToken)))
+                    return ServiceResult.Error(invalidToken);
                 foreach (var error in result.Errors)
                 {
                     return ServiceResult.Error(error.Description);

@@ -22,7 +22,8 @@ namespace Application.Services.Identity
 
         public string GenerateAccessToken(ApplicationUser user)
         {
-            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["JWT:Secret"]));
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["JWT:Secret"]
+                ?? throw new InvalidOperationException("Missing configuration JWT:Secret")));
             var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
             var claims = new List<Claim>

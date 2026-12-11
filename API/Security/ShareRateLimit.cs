@@ -10,3 +10,10 @@ public static class ShareRateLimit
     // Trang phien chup + tai zip (zip nang nen giu thap)
     public const string Session = "session-share";
 }
+
+// Policy rate limit cho endpoint xac thuc cong khai (theo IP)
+public static class AuthRateLimit
+{
+    // Quen mat khau + dat lai mat khau: 10 request/phut
+    public const string PasswordReset = "password-reset";
+}

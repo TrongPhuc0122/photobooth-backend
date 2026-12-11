@@ -30,7 +30,7 @@ namespace Application.Services.Identity
             {
                 var cacheKey = $"permissions_{userId}";
 
-                if (_cache.TryGetValue(cacheKey, out List<string> cachedPermissions))
+                if (_cache.TryGetValue(cacheKey, out List<string>? cachedPermissions) && cachedPermissions != null)
                 {
                     return ServiceResult<List<string>>.Success(cachedPermissions);
                 }

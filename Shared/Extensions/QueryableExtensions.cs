@@ -188,7 +188,7 @@ namespace Shared.Extensions
 
                 if (targetType == typeof(Guid))
                 {
-                    convertedValue = Guid.Parse(filter.Value.ToString());
+                    convertedValue = Guid.Parse(filter.Value.ToString()!);
                 }
                 else if (targetType.IsEnum)
                 {

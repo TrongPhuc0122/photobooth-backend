@@ -22,6 +22,14 @@ namespace Application.Services.Identity
             AuthorizationHandlerContext context,
             PermissionRequirement requirement)
         {
+            // Booth (token HMAC) khong co tai khoan: chi qua cac quyen doc danh cho booth
+            if (context.User.HasClaim(c => c.Type == Shared.Constants.Permissions.BoothIdClaim))
+            {
+                if (requirement.AllowBooth) context.Succeed(requirement);
+                else context.Fail();
+                return;
+            }
+
             var userId = context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             if (userId == null)
             {

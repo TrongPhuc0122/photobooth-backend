@@ -1,3 +1,5 @@
+using Shared.Constants;
+using API.Security;
 using Application.DTOs.Commons;
 using Application.DTOs.Identites.Payment;
 using Application.Interfaces;
@@ -17,15 +19,16 @@ namespace API.Controllers
             _paymentService = paymentService;
         }
 
-        [AllowAnonymous] // TODO(SECURITY): endpoint cho booth, thay bang xac thuc booth (API key) truoc khi len production
+        [Authorize(AuthenticationSchemes = BoothAuthDefaults.Scheme)]
         [HttpPost("{boothId:guid}")]
         public async Task<IActionResult> PushAmount(Guid boothId, [FromBody] CreatePaymentDto dto)
         {
-            // TODO(SECURITY): boothId đang lấy từ URL để test, client tự khai nên GIẢ MẠO được.
-            // PHẢI thay bằng boothId từ handshake WS (claim/session) trước khi lên production.
+            // boothId trong URL phai khop booth trong token HMAC
+            if (ForbidOtherBooth(boothId) is { } forbid) return forbid;
             var result = await _paymentService.CreatePayment(dto, boothId);
             return ToActionResult(result);
         }
+        [Authorize(Policy = Permissions.PaymentRead)]
         [HttpGet]
         public IActionResult GetAll([FromQuery] PaymentQueryParameters parameters)
         {

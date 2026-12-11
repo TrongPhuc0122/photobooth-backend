@@ -1,3 +1,5 @@
+using Shared.Constants;
+using API.Security;
 using Application.DTOs.Commons;
 using Application.Interfaces;
 using Application.DTOs.Identites;
@@ -20,21 +22,21 @@ namespace API.Controllers
             _frameService = frameService;
         }
 
-        [AllowAnonymous] // TODO(SECURITY): endpoint cho booth, thay bang xac thuc booth (API key) truoc khi len production
+        [Authorize(AuthenticationSchemes = BoothAuthDefaults.BoothOrUser, Policy = Permissions.FrameRead)]
         [HttpGet]
         public IActionResult GetAll([FromQuery] CommonQueryParameters parameters, LayoutType layoutType = LayoutType.All)
         {
             var result = _frameService.GetAll(parameters, layoutType);
             return ToActionResult(result);
         }
-        [AllowAnonymous] // TODO(SECURITY): endpoint cho booth, thay bang xac thuc booth (API key) truoc khi len production
+        [Authorize(AuthenticationSchemes = BoothAuthDefaults.BoothOrUser, Policy = Permissions.FrameRead)]
         [HttpGet("{frameId:int}")]
         public IActionResult GetById([FromRoute] int frameId)
         {
             var result =  _frameService.GetById(frameId);
             return ToActionResult(result);
         }
-        [AllowAnonymous] // TODO(SECURITY): endpoint cho booth, thay bang xac thuc booth (API key) truoc khi len production
+        [Authorize(AuthenticationSchemes = BoothAuthDefaults.BoothOrUser, Policy = Permissions.FrameRead)]
         [HttpGet("{id:int}/images")]
         public async Task<IActionResult> GetImages(int id)
         {
@@ -53,13 +55,14 @@ namespace API.Controllers
             await content.CopyToAsync(Response.Body);
             return new EmptyResult();
         }
-        [AllowAnonymous] // TODO(SECURITY): endpoint cho booth, thay bang xac thuc booth (API key) truoc khi len production
+        [Authorize(AuthenticationSchemes = BoothAuthDefaults.BoothOrUser, Policy = Permissions.FrameRead)]
         [HttpGet("metadata")]
         public IActionResult GetFrameMetadata([FromQuery] CommonQueryParameters parameters, LayoutType layoutType = LayoutType.All)
         {
           var result = _frameService.GetFrameMetadata(parameters, layoutType);
           return ToActionResult(result);
         }
+        [Authorize(Policy = Permissions.FrameWrite)]
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CreateFrameDto dto)
         {
@@ -67,12 +70,14 @@ namespace API.Controllers
             return ToActionResult(result);
         }
 
-        [HttpPut]
-        public async Task<IActionResult> Update([FromRoute] int frameId, CreateFrameDto dto)
+        [Authorize(Policy = Permissions.FrameWrite)]
+        [HttpPut("{frameId:int}")]
+        public async Task<IActionResult> Update([FromRoute] int frameId, [FromBody] CreateFrameDto dto)
         {
             var result = await _frameService.UpdateAsync(frameId, dto);
             return ToActionResult(result);
         }
+        [Authorize(Policy = Permissions.FrameDelete)]
         [HttpDelete("{frameId:int}")]
         public async Task<IActionResult> Delete([FromRoute] int frameId)
         {
@@ -80,6 +85,7 @@ namespace API.Controllers
             return ToActionResult(result);
         }
 
+        [Authorize(Policy = Permissions.FrameRead)]
         [HttpGet("options")]
         public IActionResult GetOptions()
         {

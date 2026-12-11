@@ -434,6 +434,14 @@ namespace Infrastructure.Migrations
                             Description = "Full system access",
                             Name = "Admin",
                             NormalizedName = "ADMIN"
+                        },
+                        new
+                        {
+                            Id = "22222222-2222-2222-2222-222222222222",
+                            ConcurrencyStamp = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+                            Description = "Nhân viên vận hành booth: xem dữ liệu, xử lý lỗi booth",
+                            Name = "Staff",
+                            NormalizedName = "STAFF"
                         });
                 });
 
@@ -570,6 +578,213 @@ namespace Infrastructure.Migrations
                             Module = "User",
                             Name = "user.delete",
                             Resource = "user"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Action = "read",
+                            Description = "Xem booth, lỗi booth",
+                            Module = "Booth",
+                            Name = "booth.read",
+                            Resource = "booth"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Action = "write",
+                            Description = "Tạo/sửa booth",
+                            Module = "Booth",
+                            Name = "booth.write",
+                            Resource = "booth"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Action = "delete",
+                            Description = "Xoá booth",
+                            Module = "Booth",
+                            Name = "booth.delete",
+                            Resource = "booth"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Action = "secret",
+                            Description = "Cấp lại secret kết nối của booth",
+                            Module = "Booth",
+                            Name = "booth.secret",
+                            Resource = "booth"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Action = "maintain",
+                            Description = "Xử lý lỗi, đặt sức chứa giấy/ribbon",
+                            Module = "Booth",
+                            Name = "booth.maintain",
+                            Resource = "booth"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Action = "read",
+                            Description = "Xem chi nhánh",
+                            Module = "Branch",
+                            Name = "branch.read",
+                            Resource = "branch"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Action = "write",
+                            Description = "Tạo/sửa chi nhánh",
+                            Module = "Branch",
+                            Name = "branch.write",
+                            Resource = "branch"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            Action = "delete",
+                            Description = "Xoá chi nhánh",
+                            Module = "Branch",
+                            Name = "branch.delete",
+                            Resource = "branch"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            Action = "read",
+                            Description = "Xem hoá đơn",
+                            Module = "Invoice",
+                            Name = "invoice.read",
+                            Resource = "invoice"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            Action = "read",
+                            Description = "Xem giao dịch thanh toán",
+                            Module = "Payment",
+                            Name = "payment.read",
+                            Resource = "payment"
+                        },
+                        new
+                        {
+                            Id = 14,
+                            Action = "read",
+                            Description = "Xem voucher",
+                            Module = "Voucher",
+                            Name = "voucher.read",
+                            Resource = "voucher"
+                        },
+                        new
+                        {
+                            Id = 15,
+                            Action = "write",
+                            Description = "Tạo/sửa voucher",
+                            Module = "Voucher",
+                            Name = "voucher.write",
+                            Resource = "voucher"
+                        },
+                        new
+                        {
+                            Id = 16,
+                            Action = "delete",
+                            Description = "Xoá voucher",
+                            Module = "Voucher",
+                            Name = "voucher.delete",
+                            Resource = "voucher"
+                        },
+                        new
+                        {
+                            Id = 17,
+                            Action = "read",
+                            Description = "Xem frame",
+                            Module = "Frame",
+                            Name = "frame.read",
+                            Resource = "frame"
+                        },
+                        new
+                        {
+                            Id = 18,
+                            Action = "write",
+                            Description = "Tạo/sửa frame",
+                            Module = "Frame",
+                            Name = "frame.write",
+                            Resource = "frame"
+                        },
+                        new
+                        {
+                            Id = 19,
+                            Action = "delete",
+                            Description = "Xoá frame",
+                            Module = "Frame",
+                            Name = "frame.delete",
+                            Resource = "frame"
+                        },
+                        new
+                        {
+                            Id = 20,
+                            Action = "read",
+                            Description = "Xem chủ đề",
+                            Module = "Topic",
+                            Name = "topic.read",
+                            Resource = "topic"
+                        },
+                        new
+                        {
+                            Id = 21,
+                            Action = "write",
+                            Description = "Tạo/sửa chủ đề",
+                            Module = "Topic",
+                            Name = "topic.write",
+                            Resource = "topic"
+                        },
+                        new
+                        {
+                            Id = 22,
+                            Action = "delete",
+                            Description = "Xoá chủ đề",
+                            Module = "Topic",
+                            Name = "topic.delete",
+                            Resource = "topic"
+                        },
+                        new
+                        {
+                            Id = 23,
+                            Action = "read",
+                            Description = "Xem cấu hình booth",
+                            Module = "Setting",
+                            Name = "setting.read",
+                            Resource = "setting"
+                        },
+                        new
+                        {
+                            Id = 24,
+                            Action = "write",
+                            Description = "Tạo cấu hình, đẩy cấu hình xuống booth",
+                            Module = "Setting",
+                            Name = "setting.write",
+                            Resource = "setting"
+                        },
+                        new
+                        {
+                            Id = 25,
+                            Action = "read",
+                            Description = "Xem doanh thu, thống kê",
+                            Module = "Dashboard",
+                            Name = "dashboard.read",
+                            Resource = "dashboard"
+                        },
+                        new
+                        {
+                            Id = 26,
+                            Action = "read",
+                            Description = "Xem ảnh khách",
+                            Module = "Photo",
+                            Name = "photo.read",
+                            Resource = "photo"
                         });
                 });
 
@@ -648,6 +863,171 @@ namespace Infrastructure.Migrations
                         {
                             RoleId = "11111111-1111-1111-1111-111111111111",
                             PermissionId = 3
+                        },
+                        new
+                        {
+                            RoleId = "11111111-1111-1111-1111-111111111111",
+                            PermissionId = 4
+                        },
+                        new
+                        {
+                            RoleId = "11111111-1111-1111-1111-111111111111",
+                            PermissionId = 5
+                        },
+                        new
+                        {
+                            RoleId = "11111111-1111-1111-1111-111111111111",
+                            PermissionId = 6
+                        },
+                        new
+                        {
+                            RoleId = "11111111-1111-1111-1111-111111111111",
+                            PermissionId = 7
+                        },
+                        new
+                        {
+                            RoleId = "11111111-1111-1111-1111-111111111111",
+                            PermissionId = 8
+                        },
+                        new
+                        {
+                            RoleId = "11111111-1111-1111-1111-111111111111",
+                            PermissionId = 9
+                        },
+                        new
+                        {
+                            RoleId = "11111111-1111-1111-1111-111111111111",
+                            PermissionId = 10
+                        },
+                        new
+                        {
+                            RoleId = "11111111-1111-1111-1111-111111111111",
+                            PermissionId = 11
+                        },
+                        new
+                        {
+                            RoleId = "11111111-1111-1111-1111-111111111111",
+                            PermissionId = 12
+                        },
+                        new
+                        {
+                            RoleId = "11111111-1111-1111-1111-111111111111",
+                            PermissionId = 13
+                        },
+                        new
+                        {
+                            RoleId = "11111111-1111-1111-1111-111111111111",
+                            PermissionId = 14
+                        },
+                        new
+                        {
+                            RoleId = "11111111-1111-1111-1111-111111111111",
+                            PermissionId = 15
+                        },
+                        new
+                        {
+                            RoleId = "11111111-1111-1111-1111-111111111111",
+                            PermissionId = 16
+                        },
+                        new
+                        {
+                            RoleId = "11111111-1111-1111-1111-111111111111",
+                            PermissionId = 17
+                        },
+                        new
+                        {
+                            RoleId = "11111111-1111-1111-1111-111111111111",
+                            PermissionId = 18
+                        },
+                        new
+                        {
+                            RoleId = "11111111-1111-1111-1111-111111111111",
+                            PermissionId = 19
+                        },
+                        new
+                        {
+                            RoleId = "11111111-1111-1111-1111-111111111111",
+                            PermissionId = 20
+                        },
+                        new
+                        {
+                            RoleId = "11111111-1111-1111-1111-111111111111",
+                            PermissionId = 21
+                        },
+                        new
+                        {
+                            RoleId = "11111111-1111-1111-1111-111111111111",
+                            PermissionId = 22
+                        },
+                        new
+                        {
+                            RoleId = "11111111-1111-1111-1111-111111111111",
+                            PermissionId = 23
+                        },
+                        new
+                        {
+                            RoleId = "11111111-1111-1111-1111-111111111111",
+                            PermissionId = 24
+                        },
+                        new
+                        {
+                            RoleId = "11111111-1111-1111-1111-111111111111",
+                            PermissionId = 25
+                        },
+                        new
+                        {
+                            RoleId = "11111111-1111-1111-1111-111111111111",
+                            PermissionId = 26
+                        },
+                        new
+                        {
+                            RoleId = "22222222-2222-2222-2222-222222222222",
+                            PermissionId = 4
+                        },
+                        new
+                        {
+                            RoleId = "22222222-2222-2222-2222-222222222222",
+                            PermissionId = 8
+                        },
+                        new
+                        {
+                            RoleId = "22222222-2222-2222-2222-222222222222",
+                            PermissionId = 9
+                        },
+                        new
+                        {
+                            RoleId = "22222222-2222-2222-2222-222222222222",
+                            PermissionId = 12
+                        },
+                        new
+                        {
+                            RoleId = "22222222-2222-2222-2222-222222222222",
+                            PermissionId = 13
+                        },
+                        new
+                        {
+                            RoleId = "22222222-2222-2222-2222-222222222222",
+                            PermissionId = 14
+                        },
+                        new
+                        {
+                            RoleId = "22222222-2222-2222-2222-222222222222",
+                            PermissionId = 17
+                        },
+                        new
+                        {
+                            RoleId = "22222222-2222-2222-2222-222222222222",
+                            PermissionId = 20
+                        },
+                        new
+                        {
+                            RoleId = "22222222-2222-2222-2222-222222222222",
+                            PermissionId = 23
+                        },
+                        new
+                        {
+                            RoleId = "22222222-2222-2222-2222-222222222222",
+                            PermissionId = 26
                         });
                 });
 

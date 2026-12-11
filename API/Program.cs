@@ -5,6 +5,7 @@ using Application.Security;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.HttpOverrides;
 using API.Installers;
+using API.Startup;
 using Application.DTOs.Identites.Payment;
 using Application.Interfaces;
 using Application.Services;
@@ -94,6 +95,7 @@ builder.Services.AddRateLimiter(options =>
     AddPerIp(ShareRateLimit.Photo, 30);
     AddPerIp(ShareRateLimit.Video, 120);
     AddPerIp(ShareRateLimit.Session, 30);
+    AddPerIp(AuthRateLimit.PasswordReset, 10);
 });
 
 // Background service
@@ -122,17 +124,13 @@ var app = builder.Build();
 
 // Tự áp dụng migration EF Core còn thiếu khi khởi động (tắt bằng biến môi trường Database__AutoMigrate=false).
 // Migration lỗi => app dừng luôn, không chạy tiếp với schema sai.
+// Nhiều instance khởi động cùng lúc: EF Core (từ bản 9) tự khoá database khi Migrate, chỉ 1 instance chạy.
+// Migration xoá bảng/cột/dữ liệu bị chặn, trừ khi đã duyệt và bật Database__AllowDestructiveMigrations=true.
 if (app.Configuration.GetValue("Database:AutoMigrate", true))
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    var pending = db.Database.GetPendingMigrations().ToList();
-    if (pending.Count > 0)
-    {
-        app.Logger.LogInformation("Áp dụng {Count} migration: {Names}", pending.Count, string.Join(", ", pending));
-        db.Database.Migrate();
-        app.Logger.LogInformation("Migration xong");
-    }
+    DatabaseMigrator.Migrate(db, app.Logger, app.Configuration.GetValue("Database:AllowDestructiveMigrations", false));
 }
 
 if (string.IsNullOrWhiteSpace(app.Configuration[$"{BoothSecurityOptions.Section}:MasterKey"]))
@@ -163,13 +161,8 @@ app.UseHttpsRedirection();
 // CORS đứng trước static files và phân quyền
 app.UseCors("AllowFrontend");
 
-// Static files: /images và /frame (truy cập công khai)
-var imagesPath = Path.Combine(builder.Environment.ContentRootPath, "Images");
-app.UseStaticFiles(new StaticFileOptions
-{
-    FileProvider = new PhysicalFileProvider(imagesPath),
-    RequestPath = "/images"
-});
+// Static files công khai: /Topic và /frame.
+// Ảnh của khách KHÔNG mở qua static file: chỉ tải qua api/Photo/share/{token} (có rate limit, no-store, noindex).
 
 var topicPath = Path.Combine(builder.Environment.ContentRootPath, "Topic");
 app.UseStaticFiles(new StaticFileOptions

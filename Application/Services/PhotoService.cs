@@ -83,9 +83,16 @@ public class PhotoService : GenericService<Photo, PhotoDto, CreatePhotoDto, int>
         try
         {
             photo = _repository.GetSingleById(id);
+            // Anh cu (truoc khi co token chia se) chua co AccessToken: cap luon de admin xem duoc
+            if (string.IsNullOrEmpty(photo.AccessToken))
+            {
+                photo.AccessToken = ShareToken.Generate();
+                await _unitOfWork.SaveChangesAsync();
+            }
             var dto = new PhotoDto
             {
-                URL = photo.ImageUrl,
+                // Khong con static route /images: anh chi tai qua link chia se (rate limit, no-store)
+                URL = $"api/Photo/share/{photo.AccessToken}",
                 QRCode = photo.QRCode
             };
             return ServiceResult<PhotoDto>.Success(dto);

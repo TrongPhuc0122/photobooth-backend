@@ -1,3 +1,5 @@
+using Shared.Constants;
+using API.Security;
 using Application.DTOs;
 using Application.DTOs.Commons;
 using Application.Interfaces;
@@ -18,7 +20,7 @@ namespace API.Controllers
             _topicService = topicService;
         }
 
-        [AllowAnonymous] // TODO(SECURITY): endpoint cho booth, thay bang xac thuc booth (API key) truoc khi len production
+        [Authorize(AuthenticationSchemes = BoothAuthDefaults.BoothOrUser, Policy = Permissions.TopicRead)]
         [HttpGet]
         public IActionResult GetAll([FromQuery] TopicQueryParameters parameters)
         {
@@ -26,6 +28,7 @@ namespace API.Controllers
             return ToActionResult(result);
         }
 
+        [Authorize(Policy = Permissions.TopicRead)]
         [HttpGet("options")]
         public IActionResult GetOptions()
         {
@@ -33,7 +36,7 @@ namespace API.Controllers
             return ToActionResult(result);
         }
 
-        [AllowAnonymous] // TODO(SECURITY): endpoint cho booth, thay bang xac thuc booth (API key) truoc khi len production
+        [Authorize(AuthenticationSchemes = BoothAuthDefaults.BoothOrUser, Policy = Permissions.TopicRead)]
         [HttpGet("{id:int}")]
         public IActionResult GetById([FromRoute] int id)
         {
@@ -41,6 +44,7 @@ namespace API.Controllers
             return ToActionResult(result);
         }
 
+        [Authorize(Policy = Permissions.TopicWrite)]
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CreateTopicDto model)
         {
@@ -48,13 +52,15 @@ namespace API.Controllers
             return ToActionResult(result);
         }
         
-        [HttpPut]
+        [Authorize(Policy = Permissions.TopicWrite)]
+        [HttpPut("{topicId:int}")]
         public async Task<IActionResult> Update([FromRoute] int topicId, [FromBody] CreateTopicDto dto)
         {
             var result = await _topicService.UpdateAsync(topicId, dto);
             return ToActionResult(result);
         }
         
+        [Authorize(Policy = Permissions.TopicDelete)]
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {

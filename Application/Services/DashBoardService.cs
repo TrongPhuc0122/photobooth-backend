@@ -1,19 +1,25 @@
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Diagnostics;
-using System.Security.Cryptography.X509Certificates;
 using Application.DTOs.Identites;
 using Application.DTOs.Identites.Booths;
 using Application.Interfaces;
 using Application.Interfaces.Commons;
 using Domain.Entities;
-using Microsoft.AspNetCore.Mvc.TagHelpers.Cache;
 using Shared;
 using Shared.Results;
 
 namespace Application.Services;
 
+// Quy ước thời gian:
+// - DB lưu CreatedAt theo UTC (DateTime.UtcNow).
+// - Dashboard tính giờ, ngày, tuần, tháng theo giờ Việt Nam (UTC+7, không có giờ mùa hè, giống PaymentConstants.NowVn).
+// - Mọi khoảng thời gian là nửa mở [from, to): from tính, to không tính.
+// - Khoảng thời gian được chia thành các "bucket" (giờ/ngày/tuần/tháng/quý/năm); bucket không có doanh thu vẫn có điểm = 0.
 public class DashBoardService : IDashBoardService
 {
+    private static readonly TimeSpan VnOffset = TimeSpan.FromHours(7);
+
+    // Chặn số điểm khi frontend tự chọn độ chia (vd xem 5 năm theo giờ)
+    private const int MaxPoints = 366;
+
     private readonly IGenericRepository<Booths, Guid> _boothRepository;
     private readonly IGenericRepository<Invoice, int> _invoiceRepository;
     private readonly IGenericRepository<Branch, int> _branchRepository;
@@ -32,306 +38,337 @@ public class DashBoardService : IDashBoardService
     #region Today Summary
     public async Task<ServiceResult<TodayRevenueDto>> GetTodaySummary()
     {
-        DateTime now = DateTime.UtcNow;
-        var invoices = await LoadInvoices(now.Date, now);
-        var yesterday = await LoadInvoices(now.Date.AddDays(-1), now.Date);
+        DateTime nowVn = NowVn();
+        DateTime todayVn = nowVn.Date;
+        var invoices = await LoadInvoices(todayVn, nowVn.AddTicks(1));
+        var yesterday = await LoadInvoices(todayVn.AddDays(-1), todayVn);
 
         var TodayRevenue = invoices.Sum(i => i.FinalPrice);
         var YesterdayRevenue = yesterday.Sum(i => i.FinalPrice);
         var result = new TodayRevenueDto
         {
             FinalPrice = TodayRevenue,
-            TransactionCount = invoices.Count(),
+            TransactionCount = invoices.Count,
             YesterdayFinalPrice = YesterdayRevenue,
-            ComparePercent = TodayRevenue == 0 ?  
-                            0.0f
-                            : (float)(TodayRevenue - YesterdayRevenue) / (float)(TodayRevenue) * 100.0f
+            // So với hôm qua: chia cho doanh thu hôm qua (mốc so sánh)
+            ComparePercent = YesterdayRevenue == 0
+                            ? 0.0f
+                            : (float)((TodayRevenue - YesterdayRevenue) / YesterdayRevenue * 100m)
         };
         return ServiceResult<TodayRevenueDto>.Success(result);
     }
     #endregion
 
-    #region  Line Chart 
+    #region  Line Chart
+    // Giữ nguyên dạng dữ liệu cũ cho Last7Days (frontend đang dùng), thêm điểm 0
     public async Task<ServiceResult<List<DailyRevenuePoint>>> Get7DaysDashboard()
     {
-        DateTime now = DateTime.UtcNow;
-        var invoices = await LoadInvoices(now.AddDays(-7), now);
-        var result = GroupRevenue(
-            invoices,
-            i => i.CreatedAt.Date,
-            g => new DailyRevenuePoint
+        PresetRange(DashBoardQuery.Last7Days, out var from, out var to, out _);
+        var invoices = await LoadInvoices(from, to);
+        var byDay = Summarize(invoices, DashBoardGranularity.Day);
+
+        var result = Buckets(from, to, DashBoardGranularity.Day, int.MaxValue)
+            .Select(b =>
             {
-                Date = g.Key,
-                FinalPrice = g.Sum(i =>i.FinalPrice),
-                TransactionCount = g.Count()
-            }
-        );
+                byDay.TryGetValue(b.Key, out var v);
+                return new DailyRevenuePoint { Date = b.Key, FinalPrice = v.Sum, TransactionCount = v.Count };
+            })
+            .ToList();
         return ServiceResult<List<DailyRevenuePoint>>.Success(result);
     }
 
+    // Giữ nguyên dạng dữ liệu cũ cho Last6Months (frontend đang dùng), thêm điểm 0
     public async Task<ServiceResult<MonthlyRevenueDto>> Get6MonthsDashboard()
     {
-        DateTime now = DateTime.UtcNow;
-        var invoices = await LoadInvoices(now.AddMonths(-6), now);
-        var monthlyResult = GroupRevenue(
-            invoices,
-            i => new DateTime(i.CreatedAt.Year, i.CreatedAt.Month, 1),
-            g => new MonthlyRevenuePoint
-            {
-                Year = g.Key.Year,
-                Month = g.Key.Month,
-                FinalPrice = g.Sum(i => i.FinalPrice)
-            }
-        );
-        decimal totalRevenue = invoices.Sum(i => i.FinalPrice);
-        
-        DateTime startOfThisMonth = new DateTime(now.Year, now.Month, 1);
-        DateTime startOfLastMonth = startOfThisMonth.AddMonths(-1);
+        PresetRange(DashBoardQuery.Last6Months, out var from, out var to, out _);
+        var invoices = await LoadInvoices(from, to);
+        var byMonth = Summarize(invoices, DashBoardGranularity.Month);
 
-        decimal totalRevenueLastMonth = invoices
-            .Where(i => i.CreatedAt >= startOfLastMonth && i.CreatedAt < startOfThisMonth)
-            .Sum(i => i.FinalPrice);
-            
-        decimal totalRevenueThisMonth = invoices
-            .Where(i => i.CreatedAt.Month == now.Month && i.CreatedAt.Year == now.Year)
-            .Sum(i => i.FinalPrice);
-        
+        var monthlyResult = Buckets(from, to, DashBoardGranularity.Month, int.MaxValue)
+            .Select(b =>
+            {
+                byMonth.TryGetValue(b.Key, out var v);
+                return new MonthlyRevenuePoint { Year = b.Key.Year, Month = b.Key.Month, FinalPrice = v.Sum };
+            })
+            .ToList();
+
+        decimal totalRevenue = invoices.Sum(i => i.FinalPrice);
+        decimal totalRevenueThisMonth = monthlyResult[^1].FinalPrice;
+        decimal totalRevenueLastMonth = monthlyResult[^2].FinalPrice;
+
         var result = new MonthlyRevenueDto
         {
             DataPoints = monthlyResult,
             Total6Months = totalRevenue,
-            AveragePerMonth = totalRevenue/(decimal)6,
-            CompareWithLastMonth = totalRevenueLastMonth == 0 ?
-                                    (decimal)0
-                                    : (totalRevenueThisMonth - totalRevenueLastMonth)/totalRevenueLastMonth * (decimal)100
+            AveragePerMonth = totalRevenue / monthlyResult.Count,
+            CurrentMonthRevenue = totalRevenueThisMonth,
+            CompareWithLastMonth = totalRevenueLastMonth == 0
+                                    ? 0m
+                                    : (totalRevenueThisMonth - totalRevenueLastMonth) / totalRevenueLastMonth * 100m
         };
         return ServiceResult<MonthlyRevenueDto>.Success(result);
     }
 
-    public async Task<ServiceResult<CustomRevenueDto>> GetDashboard(DateTime From, DateTime To)
+    // range=Custom: From/To do người dùng chọn
+    public async Task<ServiceResult<CustomRevenueDto>> GetDashboard(DateTime From, DateTime To,
+        DashBoardGranularity granularity = DashBoardGranularity.Auto)
     {
-        var invoices = await LoadInvoices(From, To);
-        var totalDays = (To - From).TotalDays;
-        string granularity = totalDays <= 31 ? "Day"
-                            : totalDays <= 730 ? "Month"
-                            : "Year";
+        var (from, to) = CustomRange(From, To);
+        if (granularity == DashBoardGranularity.Auto)
+            granularity = AutoGranularity(from, to);
+        return await RevenueSeries(from, to, granularity);
+    }
+
+    // range=Today, Last30Days, ThisMonth, ThisYear (và cả Last7Days, Last6Months nếu muốn dạng mới)
+    public async Task<ServiceResult<CustomRevenueDto>> GetRevenueByPreset(DashBoardQuery range,
+        DashBoardGranularity granularity = DashBoardGranularity.Auto)
+    {
+        if (!PresetRange(range, out var from, out var to, out var defaultGranularity))
+            return ServiceResult<CustomRevenueDto>.BadRequest("Invalid range");
+        if (granularity == DashBoardGranularity.Auto)
+            granularity = defaultGranularity;
+        return await RevenueSeries(from, to, granularity);
+    }
+
+    private async Task<ServiceResult<CustomRevenueDto>> RevenueSeries(DateTime from, DateTime to,
+        DashBoardGranularity granularity)
+    {
+        var buckets = Buckets(from, to, granularity, MaxPoints + 1);
+        if (buckets.Count > MaxPoints)
+            return ServiceResult<CustomRevenueDto>.BadRequest(
+                $"Khoảng thời gian quá dài để chia theo {granularity} (tối đa {MaxPoints} điểm)");
+
+        var invoices = await LoadInvoices(from, to);
+        var byBucket = Summarize(invoices, granularity);
+        bool multiDay = to.AddTicks(-1).Date > from.Date;
+
+        var points = buckets
+            .Select(b =>
+            {
+                byBucket.TryGetValue(b.Key, out var v);
+                return new CustomRevenuePoint
+                {
+                    Label = Label(b, granularity, multiDay),
+                    Start = b.Start,
+                    End = b.End,
+                    FinalPrice = v.Sum,
+                    TransactionCount = v.Count
+                };
+            })
+            .ToList();
 
         decimal totalRevenue = invoices.Sum(i => i.FinalPrice);
-        int transactionCount = invoices.Count();
-
-        switch (granularity)
+        var result = new CustomRevenueDto
         {
-            case "Day":
-                {
-                    var routineResult = GroupRevenue(
-                        invoices,
-                        i => i.CreatedAt.Date,
-                        g => new CustomRevenuePoint
-                        {
-                            Label = g.Key.ToString("yyyy-MM-dd"),
-                            FinalPrice = g.Sum(i => i.FinalPrice)
-                        }
-                    );
-                    var result = new CustomRevenueDto
-                    {
-                        Granularity = granularity,
-                        DataPoints = routineResult,
-                        TotalRevenue = totalRevenue,
-                        TransactionCount = transactionCount,
-                        AveragePerPeriod = totalRevenue / (decimal)totalDays
-                    };
-                    return ServiceResult<CustomRevenueDto>.Success(result);
-                }
-            case "Month":
-                {
-                    int totalMonths = (To.Year - From.Year) * 12 + (To.Month - From.Month);
-                    var monthlyResult = GroupRevenue(
-                        invoices,
-                        i => new DateTime(i.CreatedAt.Year, i.CreatedAt.Month, 1),
-                        g => new CustomRevenuePoint
-                        {
-                            Label = $"{g.Key.Month:D2}/{g.Key.Year}",
-                            FinalPrice = g.Sum(i => i.FinalPrice)
-                        }
-                    );
-                    var result = new CustomRevenueDto
-                    {
-                        Granularity = granularity,
-                        DataPoints = monthlyResult,
-                        TotalRevenue = totalRevenue,
-                        AveragePerPeriod = totalRevenue/(decimal)totalMonths
-                    };
-                    return ServiceResult<CustomRevenueDto>.Success(result);
-                }
-            case "Year":
-                {
-                    var yearlyResult = GroupRevenue(
-                        invoices,
-                        i => i.CreatedAt.Year,
-                        g => new CustomRevenuePoint
-                        {
-                            Label = g.Key.ToString(),
-                            FinalPrice = g.Sum(i => i.FinalPrice)
-                        }
-                    );
-                    var result = new CustomRevenueDto
-                    {
-                        Granularity = granularity,
-                        DataPoints = yearlyResult,
-                        TotalRevenue = totalRevenue,
-                        AveragePerPeriod = yearlyResult.Count > 0 ? totalRevenue / yearlyResult.Count : 0m
-                    };
-                    return ServiceResult<CustomRevenueDto>.Success(result);
-                }
-            default: break;
-        }
-        return ServiceResult<CustomRevenueDto>.InternalServerError("Fail to load Dashboard");
+            Granularity = granularity.ToString(),
+            DataPoints = points,
+            TotalRevenue = totalRevenue,
+            TransactionCount = invoices.Count,
+            AveragePerPeriod = points.Count > 0 ? totalRevenue / points.Count : 0m
+        };
+        return ServiceResult<CustomRevenueDto>.Success(result);
     }
-
     #endregion
 
-    #region Bar Chart 
-    public async Task<ServiceResult<List<BoothRevenueDto>>> GetTopBoothsIn7Days()
+    #region Bar Chart
+    public async Task<ServiceResult<List<BoothRevenueDto>>> GetTopBoothsByPreset(DashBoardQuery range)
     {
-        DateTime now = DateTime.UtcNow;
-        var invoices = await LoadInvoices(now.AddDays(-7), now);
-        var booths = await LoadBooths();
-        var totalRevenue = invoices.Sum(i => i.FinalPrice);
-
-        var byBooths = GroupRevenue(
-            invoices,
-            i => i.BoothId,
-            g => new BoothRevenueDto
-            {
-                BoothId = g.Key,
-                BoothName = booths.FirstOrDefault(b => b.BoothId == g.Key)?.BoothName ?? "",
-                FinalPrice = g.Sum(i => i.FinalPrice),
-                TransactionCount = g.Count(),
-                Percent = totalRevenue > 0 ? (float)(g.Sum(i => i.FinalPrice) / totalRevenue) * 100f : 0f
-            }
-        ).ToList();
-        var result = byBooths
-            .OrderByDescending(b => b.FinalPrice)
-            .Take(5)
-            .ToList();
-        return ServiceResult<List<BoothRevenueDto>>.Success(result);
-    }
-
-    public async Task<ServiceResult<List<BoothRevenueDto>>> GetTopBoothsIn6Months()
-    {
-        DateTime now = DateTime.UtcNow;
-        var invoices = await LoadInvoices(now.AddMonths(-6), now);
-        var booths = await LoadBooths();
-        var totalRevenue = invoices.Sum(i => i.FinalPrice);
-
-        var byBooths = GroupRevenue(
-            invoices,
-            i => i.BoothId,
-            g => new BoothRevenueDto
-            {
-                BoothId = g.Key,
-                BoothName = booths.FirstOrDefault(b => b.BoothId == g.Key)?.BoothName ?? "",
-                FinalPrice = g.Sum(i => i.FinalPrice),
-                TransactionCount = g.Count(),
-                Percent = totalRevenue > 0 ? (float)(g.Sum(i => i.FinalPrice) / totalRevenue) * 100f : 0f
-            }
-        ).ToList();
-        var result = byBooths
-            .OrderByDescending(b => b.FinalPrice)
-            .Take(5)
-            .ToList();
-        return ServiceResult<List<BoothRevenueDto>>.Success(result);
+        if (!PresetRange(range, out var from, out var to, out _))
+            return ServiceResult<List<BoothRevenueDto>>.BadRequest("Invalid range");
+        return ServiceResult<List<BoothRevenueDto>>.Success(await TopBooths(from, to));
     }
 
     public async Task<ServiceResult<List<BoothRevenueDto>>> GetTopBoothsInCustom(DateTime From, DateTime To)
     {
-        var totalDays = (To - From).TotalDays;
-        var invoices = await LoadInvoices(From, To);
+        var (from, to) = CustomRange(From, To);
+        return ServiceResult<List<BoothRevenueDto>>.Success(await TopBooths(from, to));
+    }
+
+    private async Task<List<BoothRevenueDto>> TopBooths(DateTime fromVn, DateTime toVn)
+    {
+        var invoices = await LoadInvoices(fromVn, toVn);
         var booths = await LoadBooths();
         var totalRevenue = invoices.Sum(i => i.FinalPrice);
 
-        var byBooths = GroupRevenue(
-            invoices,
-            i => i.BoothId,
-            g => new BoothRevenueDto
+        return invoices
+            .GroupBy(i => i.BoothId)
+            .Select(g => new BoothRevenueDto
             {
                 BoothId = g.Key,
                 BoothName = booths.FirstOrDefault(b => b.BoothId == g.Key)?.BoothName ?? "",
                 FinalPrice = g.Sum(i => i.FinalPrice),
                 TransactionCount = g.Count(),
                 Percent = totalRevenue > 0 ? (float)(g.Sum(i => i.FinalPrice) / totalRevenue) * 100f : 0f
-            }
-        ).ToList();
-        var result = byBooths
+            })
             .OrderByDescending(b => b.FinalPrice)
             .Take(5)
             .ToList();
-        return ServiceResult<List<BoothRevenueDto>>.Success(result);
-        
     }
     #endregion
 
-    #region  Pie Chart 
-    public async Task<ServiceResult<List<PaymentMethodRevenueDto>>> GetPaymentMethodIn7Days()
+    #region  Pie Chart
+    public async Task<ServiceResult<List<PaymentMethodRevenueDto>>> GetPaymentMethodByPreset(DashBoardQuery range)
     {
-        DateTime now = DateTime.UtcNow;
-        var invoices = await LoadInvoices(now.AddDays(-7), now);
-        var totalRevenue = invoices.Sum(i => i.FinalPrice);
-        var result = GroupRevenue(
-            invoices,
-            i => i.PaymentMethod,
-            g => new PaymentMethodRevenueDto
-            {
-                PaymentMethod = g.Key,
-                FinalPrice = g.Sum(i => i.FinalPrice),
-                TransactionCount = g.Count(),
-                Percent = totalRevenue > 0 ? (float)(g.Sum(i => i.FinalPrice) / totalRevenue) * 100f : 0f
-            }
-        );
-        return ServiceResult<List<PaymentMethodRevenueDto>>.Success(result);
+        if (!PresetRange(range, out var from, out var to, out _))
+            return ServiceResult<List<PaymentMethodRevenueDto>>.BadRequest("Invalid range");
+        return ServiceResult<List<PaymentMethodRevenueDto>>.Success(await ByPaymentMethod(from, to));
     }
 
-    public async Task<ServiceResult<List<PaymentMethodRevenueDto>>> GetPaymentMethodIn6Months()
-    {
-        DateTime now = DateTime.UtcNow;
-        var invoices = await LoadInvoices(now.AddMonths(-6), now);
-        var totalRevenue = invoices.Sum(i => i.FinalPrice);
-        var result = GroupRevenue(
-            invoices,
-            i => i.PaymentMethod,
-            g => new PaymentMethodRevenueDto
-            {
-                PaymentMethod = g.Key,
-                FinalPrice = g.Sum(i => i.FinalPrice),
-                TransactionCount = g.Count(),
-                Percent = totalRevenue > 0 ? (float)(g.Sum(i => i.FinalPrice) / totalRevenue) * 100f : 0f
-            }
-        );
-        return ServiceResult<List<PaymentMethodRevenueDto>>.Success(result);
-    }
     public async Task<ServiceResult<List<PaymentMethodRevenueDto>>> GetPaymentMethodInCustom(DateTime From, DateTime To)
     {
-        var invoices = await LoadInvoices(From, To);
+        var (from, to) = CustomRange(From, To);
+        return ServiceResult<List<PaymentMethodRevenueDto>>.Success(await ByPaymentMethod(from, to));
+    }
+
+    private async Task<List<PaymentMethodRevenueDto>> ByPaymentMethod(DateTime fromVn, DateTime toVn)
+    {
+        var invoices = await LoadInvoices(fromVn, toVn);
         var totalRevenue = invoices.Sum(i => i.FinalPrice);
-        var result = GroupRevenue(
-            invoices,
-            i => i.PaymentMethod,
-            g => new PaymentMethodRevenueDto
+        return invoices
+            .GroupBy(i => i.PaymentMethod)
+            .OrderBy(g => g.Key)
+            .Select(g => new PaymentMethodRevenueDto
             {
                 PaymentMethod = g.Key,
                 FinalPrice = g.Sum(i => i.FinalPrice),
                 TransactionCount = g.Count(),
                 Percent = totalRevenue > 0 ? (float)(g.Sum(i => i.FinalPrice) / totalRevenue) * 100f : 0f
-            }
-        );
-        return ServiceResult<List<PaymentMethodRevenueDto>>.Success(result);
+            })
+            .ToList();
     }
     #endregion
-    // Load data
-    private Task<List<InvoiceDashboardDto>> LoadInvoices(DateTime From, DateTime To)
+
+    #region Time ranges (giờ VN, nửa mở [from, to))
+    private static DateTime NowVn() => DateTime.UtcNow + VnOffset;
+
+    // Các range có sẵn: đều kết thúc ở thời điểm hiện tại (không tạo điểm 0 cho tương lai).
+    // defaultGranularity: độ chia mặc định của range khi frontend không chọn.
+    private static bool PresetRange(DashBoardQuery range,
+        out DateTime from, out DateTime to, out DashBoardGranularity defaultGranularity)
     {
+        DateTime nowVn = NowVn();
+        DateTime today = nowVn.Date;
+        DateTime startOfMonth = new DateTime(today.Year, today.Month, 1);
+        to = nowVn.AddTicks(1);
+        (from, defaultGranularity) = range switch
+        {
+            DashBoardQuery.Today       => (today,                    DashBoardGranularity.Hour),
+            DashBoardQuery.Last7Days   => (today.AddDays(-6),        DashBoardGranularity.Day),
+            DashBoardQuery.Last30Days  => (today.AddDays(-29),       DashBoardGranularity.Day),
+            DashBoardQuery.ThisMonth   => (startOfMonth,             DashBoardGranularity.Day),
+            DashBoardQuery.Last6Months => (startOfMonth.AddMonths(-5), DashBoardGranularity.Month),
+            DashBoardQuery.ThisYear    => (new DateTime(today.Year, 1, 1), DashBoardGranularity.Month),
+            _                          => (default(DateTime),        DashBoardGranularity.Auto)
+        };
+        return defaultGranularity != DashBoardGranularity.Auto;
+    }
+
+    // From/To do người dùng chọn, hiểu theo giờ VN.
+    // To chỉ có ngày (00:00) thì tính trọn ngày đó: 01/12 -> 10/12 lấy hết ngày 10/12.
+    private static (DateTime From, DateTime To) CustomRange(DateTime from, DateTime to)
+    {
+        DateTime fromVn = ToVnInput(from);
+        DateTime toVn = ToVnInput(to);
+        DateTime toExclusive = toVn.TimeOfDay == TimeSpan.Zero ? toVn.AddDays(1) : toVn.AddTicks(1);
+        return (fromVn, toExclusive);
+    }
+
+    // Chuỗi có 'Z' hoặc offset được ASP.NET đọc thành thời điểm tuyệt đối: quy về giờ VN.
+    // Chuỗi không có múi giờ ("2026-12-01") coi như đã là giờ VN.
+    private static DateTime ToVnInput(DateTime value) => value.Kind switch
+    {
+        DateTimeKind.Utc => DateTime.SpecifyKind(value + VnOffset, DateTimeKind.Unspecified),
+        DateTimeKind.Local => DateTime.SpecifyKind(value.ToUniversalTime() + VnOffset, DateTimeKind.Unspecified),
+        _ => value
+    };
+
+    // Chọn độ chia theo số ngày lịch, để biểu đồ có khoảng 7 - 60 điểm
+    private static DashBoardGranularity AutoGranularity(DateTime from, DateTime to)
+    {
+        int days = (to.AddTicks(-1).Date - from.Date).Days + 1;
+        return days <= 2    ? DashBoardGranularity.Hour      // <= 48 điểm
+             : days <= 62   ? DashBoardGranularity.Day       // <= 62 điểm
+             : days <= 182  ? DashBoardGranularity.Week      // <= 27 điểm
+             : days <= 1096 ? DashBoardGranularity.Month     // <= 37 điểm
+             : days <= 2922 ? DashBoardGranularity.Quarter   // <= 33 điểm
+             : DashBoardGranularity.Year;
+    }
+    #endregion
+
+    #region Buckets
+    // Key: đầu bucket đầy đủ (dùng để gom nhóm).
+    // Start/End: bucket cắt theo [from, to), vd tuần đầu chỉ tính từ ngày from.
+    private readonly record struct Bucket(DateTime Key, DateTime Start, DateTime End);
+
+    // Đầu bucket chứa thời điểm t. Tuần bắt đầu từ thứ Hai.
+    private static DateTime BucketStart(DateTime t, DashBoardGranularity g) => g switch
+    {
+        DashBoardGranularity.Hour    => new DateTime(t.Year, t.Month, t.Day, t.Hour, 0, 0),
+        DashBoardGranularity.Day     => t.Date,
+        DashBoardGranularity.Week    => t.Date.AddDays(-(((int)t.DayOfWeek + 6) % 7)),
+        DashBoardGranularity.Month   => new DateTime(t.Year, t.Month, 1),
+        DashBoardGranularity.Quarter => new DateTime(t.Year, (t.Month - 1) / 3 * 3 + 1, 1),
+        DashBoardGranularity.Year    => new DateTime(t.Year, 1, 1),
+        _ => throw new ArgumentOutOfRangeException(nameof(g), g, null)
+    };
+
+    private static DateTime NextBucket(DateTime start, DashBoardGranularity g) => g switch
+    {
+        DashBoardGranularity.Hour    => start.AddHours(1),
+        DashBoardGranularity.Day     => start.AddDays(1),
+        DashBoardGranularity.Week    => start.AddDays(7),
+        DashBoardGranularity.Month   => start.AddMonths(1),
+        DashBoardGranularity.Quarter => start.AddMonths(3),
+        DashBoardGranularity.Year    => start.AddYears(1),
+        _ => throw new ArgumentOutOfRangeException(nameof(g), g, null)
+    };
+
+    // Tất cả bucket phủ [from, to), dừng khi đủ limit (để chặn số điểm quá lớn)
+    private static List<Bucket> Buckets(DateTime from, DateTime to, DashBoardGranularity g, int limit)
+    {
+        var list = new List<Bucket>();
+        for (DateTime key = BucketStart(from, g); key < to && list.Count < limit; key = NextBucket(key, g))
+        {
+            DateTime next = NextBucket(key, g);
+            list.Add(new Bucket(key, key < from ? from : key, next > to ? to : next));
+        }
+        return list;
+    }
+
+    // Tổng tiền và số giao dịch theo từng bucket
+    private static Dictionary<DateTime, (decimal Sum, int Count)> Summarize(
+        List<InvoiceDashboardDto> invoices, DashBoardGranularity g)
+    {
+        return invoices
+            .GroupBy(i => BucketStart(i.CreatedAt, g))
+            .ToDictionary(grp => grp.Key, grp => (grp.Sum(i => i.FinalPrice), grp.Count()));
+    }
+
+    private static string Label(Bucket b, DashBoardGranularity g, bool multiDay)
+    {
+        DateTime lastDay = b.End.AddTicks(-1).Date;
+        return g switch
+        {
+            DashBoardGranularity.Hour    => multiDay ? b.Key.ToString("dd/MM HH:00") : b.Key.ToString("HH:00"),
+            DashBoardGranularity.Day     => b.Key.ToString("yyyy-MM-dd"),
+            DashBoardGranularity.Week    => $"{b.Start:dd/MM}–{lastDay:dd/MM}",
+            DashBoardGranularity.Month   => $"{b.Key.Month:D2}/{b.Key.Year}",
+            DashBoardGranularity.Quarter => $"Q{(b.Key.Month - 1) / 3 + 1}/{b.Key.Year}",
+            DashBoardGranularity.Year    => b.Key.Year.ToString(),
+            _ => b.Key.ToString("yyyy-MM-dd")
+        };
+    }
+    #endregion
+
+    // Load data
+    // fromVn/toVn là giờ VN; DB lưu UTC nên đổi khoảng sang UTC để lọc,
+    // rồi đổi CreatedAt của kết quả về giờ VN để gom theo giờ/ngày/tháng cho đúng.
+    private Task<List<InvoiceDashboardDto>> LoadInvoices(DateTime fromVn, DateTime toVn)
+    {
+        DateTime fromUtc = fromVn - VnOffset;
+        DateTime toUtc = toVn - VnOffset;
         var result = _invoiceRepository.Query()
-        .Where(i => i.CreatedAt >= From && i.CreatedAt <= To && i.FlowStatus)
+        .Where(i => i.CreatedAt >= fromUtc && i.CreatedAt < toUtc && i.FlowStatus)
         .Select(i => new InvoiceDashboardDto
         {
             FinalPrice = i.FinalPrice,
@@ -340,6 +377,8 @@ public class DashBoardService : IDashBoardService
             BoothId = i.BoothId
         })
         .ToList();
+        foreach (var invoice in result)
+            invoice.CreatedAt += VnOffset;
         return Task.FromResult(result);
     }
 
@@ -360,17 +399,5 @@ public class DashBoardService : IDashBoardService
                                     : 4)
                         .ToList();
         return Task.FromResult(result);
-    }
-
-    private List<TResult> GroupRevenue<TKey, TResult>(
-        List<InvoiceDashboardDto> invoices,
-        Func<InvoiceDashboardDto, TKey> keySelector,
-        Func<IGrouping<TKey, InvoiceDashboardDto>, TResult> resultSelector
-    )
-    {
-        return invoices
-            .GroupBy(keySelector)
-            .Select(resultSelector)
-            .ToList();
     }
 }

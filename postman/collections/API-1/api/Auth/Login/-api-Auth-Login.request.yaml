@@ -7,10 +7,11 @@ headers:
   Content-Type: application/json
 body:
   type: json
-  content: |-
+  content: |
     {
       "password": "Admin@123",
-      "userName": "admin"
+      "userName": "admin"       // public
+      //"userName": "Admin321" //local
     }
   $type: |-
     {

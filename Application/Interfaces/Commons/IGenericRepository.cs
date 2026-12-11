@@ -23,12 +23,12 @@ namespace Application.Interfaces.Commons
         // Get an entity by int id
         Task<bool> IsExistAsync(TKey id);
         TEntity GetSingleById(TKey id);
-        TEntity GetSingleByCondition(Expression<Func<TEntity, bool>> expression, string[] includes = null);
+        TEntity GetSingleByCondition(Expression<Func<TEntity, bool>> expression, string[]? includes = null);
 
         //Get list of entities by condition
-        IEnumerable<TEntity> GetAll(string[] includes = null);
-        IEnumerable<TEntity> GetMulti(Expression<Func<TEntity, bool>>? predicate, string[] includes = null);
-        IEnumerable<TEntity> GetMultiPaging(Expression<Func<TEntity, bool>> filter, out int total, int index = 0, int size = 50, string[] includes = null);
+        IEnumerable<TEntity> GetAll(string[]? includes = null);
+        IEnumerable<TEntity> GetMulti(Expression<Func<TEntity, bool>>? predicate, string[]? includes = null);
+        IEnumerable<TEntity> GetMultiPaging(Expression<Func<TEntity, bool>> filter, out int total, int index = 0, int size = 50, string[]? includes = null);
         IEnumerable<TEntity> GetMultiByFilterNoPaging(Expression<Func<TEntity, bool>>? predicate, GenericQueryParameters parameters, string[]? searchProperties, string[]? includes = null);
         PagedResult<TEntity> GetPaged(GenericQueryParameters parameters, string[]? searchProperties, string[]? includes = null);
         PagedResult<TEntity> GetPaged(Expression<Func<TEntity, bool>>? predicate, GenericQueryParameters parameters, string[]? searchProperties, string[]? includes = null);

@@ -6,6 +6,18 @@ method: GET
 body:
   type: text
   content: ""
+scripts:
+  - type: afterResponse
+    code: |-
+      // Lưu boothId đầu tiên để các request /api/Payment/:boothId dùng ngay
+      if (pm.response.code === 200) {
+        const list = pm.response.json();
+        if (Array.isArray(list) && list.length) {
+          pm.collectionVariables.set("boothId", list[0].boothId);
+          console.log("boothId =", list[0].boothId, list[0].boothName);
+        }
+      }
+    language: text/javascript
 settings: {}
 examples: ./.resources/-api-Booths-options.resources/examples
 order: 1000

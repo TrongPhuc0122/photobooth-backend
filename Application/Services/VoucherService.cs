@@ -6,6 +6,7 @@ using Application.Services.Commons;
 using AutoMapper;
 using Domain.Entities;
 using Shared;
+using Shared.Constants;
 using Shared.Results;
 using System.Linq.Expressions;
 
@@ -26,6 +27,8 @@ namespace Application.Services
 
         public override async Task<ServiceResult<VoucherDto>> CreateAsync(CreateVoucherDto dto)
         {
+            if (!VoucherCodeFormat.IsValid(dto.VoucherCode))
+                return ServiceResult<VoucherDto>.ValidationError($"VoucherCode chỉ gồm chữ số, tối đa {VoucherCodeFormat.MaxLength} ký tự");
             if((dto.UsageLimit == null || dto.UsageLimit == 0) && dto.EndDate == null)
             {
                 return ServiceResult<VoucherDto>.InternalServerError("Không được bỏ trống UsageLimit và EndDate");
@@ -43,7 +46,7 @@ namespace Application.Services
                 return ServiceResult<VoucherDto>.InternalServerError($"Lỗi tạo voucher 000: {ex.Message}");
 
             }
-            if(!VoucherDiscountCheck(dto)) return ServiceResult<VoucherDto>.InternalServerError("Lỗi tạo voucher 001");
+            if(!VoucherDiscountCheck(dto)) return ServiceResult<VoucherDto>.ValidationError("DiscountPercent phải trong khoảng 0–100");
             try
             {
                 var voucher = new Voucher
@@ -56,7 +59,7 @@ namespace Application.Services
                     StartDate = dto.StartDate,
                     EndDate = dto.EndDate,
                     UsageLimit = dto.UsageLimit,
-                    UsageCount = dto.UsageCount,
+                    UsageCount = 0, // khong tin UsageCount client gui len
                     Creator = dto.Creator
                 };
                 _repository.Add(voucher);
@@ -232,9 +235,17 @@ namespace Application.Services
         }
         private bool VoucherDiscountCheck(CreateVoucherDto dto)
         {
-            float discount = dto.DiscountPercent / 100.0f;
-            if(discount > 1.0f) return false;
-            else return true;
+            return dto.DiscountPercent >= 0f && dto.DiscountPercent <= 100f && !float.IsNaN(dto.DiscountPercent);
+        }
+
+        // PUT api/Vouchers/{id} di qua GenericService.UpdateAsync: validate giong luc tao
+        protected override ServiceResult ValidateCreatedDto(CreateVoucherDto createDto)
+        {
+            if (!VoucherCodeFormat.IsValid(createDto.VoucherCode))
+                return ServiceResult.ValidationError($"VoucherCode chỉ gồm chữ số, tối đa {VoucherCodeFormat.MaxLength} ký tự");
+            return VoucherDiscountCheck(createDto)
+                ? ServiceResult.Success()
+                : ServiceResult.ValidationError("DiscountPercent phải trong khoảng 0–100");
         }
     }
 }

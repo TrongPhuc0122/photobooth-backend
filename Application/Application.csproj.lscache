@@ -144,7 +144,9 @@ Interfaces/
  Queries/
   IRoleQuery.cs
   IUserQuery.cs
- Repositories/IPermissionRepository.cs
+ Repositories/
+  IPermissionRepository.cs
+  IVoucherUsageRepository.cs
  Services/
   Caching/ICacheService.cs
   Identity/
@@ -239,7 +241,7 @@ Microsoft.NETCore.App.Ref/System.Text.RegularExpressions.Generator.dll
  Shared/obj/Debug/net10.0/ref/Shared.dll
 <NUGET>/
  automapper/12.0.1/lib/netstandard2.1/AutoMapper.dll
- microsoft.bcl.cryptography/10.0.2/lib/net10.0/Microsoft.Bcl.Cryptography.dll
+ microsoft.bcl.cryptography/10.0.16/lib/net10.0/Microsoft.Bcl.Cryptography.dll
  microsoft.identitymodel.abstractions/8.25.0/lib/net10.0/Microsoft.IdentityModel.Abstractions.dll
  microsoft.identitymodel.jsonwebtokens/8.25.0/lib/net10.0/Microsoft.IdentityModel.JsonWebTokens.dll
  microsoft.identitymodel.logging/8.25.0/lib/net10.0/Microsoft.IdentityModel.Logging.dll

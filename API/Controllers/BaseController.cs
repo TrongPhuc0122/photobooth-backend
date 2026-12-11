@@ -1,3 +1,4 @@
+using API.Security;
 using Microsoft.AspNetCore.Mvc;
 using Shared.Results;
 
@@ -7,6 +8,15 @@ namespace API.Controllers
     [Route("api/[controller]")]
     public abstract class BaseController : ControllerBase
     {
+        // Booth chi duoc thao tac tren chinh no: boothId trong URL/body phai khop booth trong token HMAC
+        protected IActionResult? ForbidOtherBooth(Guid boothId)
+        {
+            var authed = User.GetBoothId();
+            return authed == boothId
+                ? null
+                : StatusCode(StatusCodes.Status403Forbidden, new { Message = "BoothId không khớp với booth đã xác thực" });
+        }
+
         protected IActionResult ToActionResult(ServiceResult result)
         {
             return result.ResultType switch

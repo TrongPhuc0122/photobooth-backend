@@ -3,7 +3,7 @@
     public class ServiceResult
     {
         public ServiceResultType ResultType { get; protected set; }
-        public string Message { get; protected set; }
+        public string Message { get; protected set; } = null!;
         public bool IsSuccess => ResultType == ServiceResultType.Success;
 
         public static ServiceResult Success() => new() { ResultType = ServiceResultType.Success };
@@ -21,7 +21,7 @@
     }
     public class ServiceResult<T> : ServiceResult
     {
-        public T Data { get; private set; }
+        public T Data { get; private set; } = default!;
         public static ServiceResult<T> Success(T data) => new() { ResultType = ServiceResultType.Success, Data = data };
         public static ServiceResult<T> Created(T data) => new() { ResultType = ServiceResultType.Created, Data = data };
         public static ServiceResult<T> NoContent(T data) => new() { ResultType = ServiceResultType.NoContent, Data = data };

@@ -56,7 +56,8 @@ namespace Application.Services.Identity
             if (!result.Succeeded) return ServiceResult<AccountDto>.Error(string.Join(", ", result.Errors.Select(e => e.Description)));
             var accountDto = _mapper.Map<AccountDto>(user);
 
-            var roles = _roleRepository.GetMulti(r => createAccountDto.RoleIds.Contains(r.Id), ["RolePermissions"]).ToList();
+            var roleIds = createAccountDto.RoleIds ?? new List<string>();
+            var roles = _roleRepository.GetMulti(r => roleIds.Contains(r.Id), ["RolePermissions"]).ToList();
             if (roles != null && roles.Any())
             {
                 foreach (var role in roles)

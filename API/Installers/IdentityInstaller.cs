@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using Shared.Constants;
 
 namespace API.Installers
 {
@@ -44,16 +45,24 @@ namespace API.Installers
                     .RequireAuthenticatedUser()
                     .Build();
 
-                #region Account
+                #region Account (ten policy cu, giu de khong vo code dang dung)
                 options.AddPolicy("ReadAccount", policy =>
-                    policy.Requirements.Add(new PermissionRequirement("user.read")));
+                    policy.Requirements.Add(new PermissionRequirement(Permissions.UserRead)));
 
                 options.AddPolicy("WriteAccount", policy =>
-                    policy.Requirements.Add(new PermissionRequirement("user.write")));
+                    policy.Requirements.Add(new PermissionRequirement(Permissions.UserWrite)));
 
                 options.AddPolicy("DeleteAccount", policy =>
-                    policy.Requirements.Add(new PermissionRequirement("user.delete")));
+                    policy.Requirements.Add(new PermissionRequirement(Permissions.UserDelete)));
                 #endregion
+
+                // Moi quyen trong danh muc la 1 policy cung ten, vd [Authorize(Policy = Permissions.BoothRead)]
+                foreach (var (_, name, _, _) in Permissions.All)
+                {
+                    var allowBooth = Permissions.BoothAllowed.Contains(name);
+                    options.AddPolicy(name, policy =>
+                        policy.Requirements.Add(new PermissionRequirement(name, allowBooth)));
+                }
             });
         }
     }

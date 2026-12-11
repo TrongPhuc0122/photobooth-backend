@@ -14,6 +14,9 @@ variables:
   - key: refreshToken
     value: ""
     disabled: false
+  - key: boothId
+    value: ""
+    disabled: false
 auth:
   - id: 842586f7-2d07-4081-b5bd-eab72c402170
     type: bearer

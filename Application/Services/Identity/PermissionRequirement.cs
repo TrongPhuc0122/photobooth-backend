@@ -6,9 +6,13 @@ namespace Application.Services.Identity
     {
         public string Permission { get; }
 
-        public PermissionRequirement(string permission)
+        // Booth da xac thuc HMAC duoc qua (chi cac quyen doc trong Permissions.BoothAllowed)
+        public bool AllowBooth { get; }
+
+        public PermissionRequirement(string permission, bool allowBooth = false)
         {
             Permission = permission;
+            AllowBooth = allowBooth;
         }
     }
 }

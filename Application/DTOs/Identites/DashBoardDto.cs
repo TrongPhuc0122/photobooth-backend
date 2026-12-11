@@ -84,5 +84,9 @@ public class CustomRevenueDto
 public class CustomRevenuePoint
 {
     public string Label { get; set; } = string.Empty;
+    // Khoảng thời gian của điểm, giờ VN, nửa mở [Start, End)
+    public DateTime Start { get; set; }
+    public DateTime End { get; set; }
     public decimal FinalPrice { get; set; }
+    public int TransactionCount { get; set; }
 }

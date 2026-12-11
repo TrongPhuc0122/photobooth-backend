@@ -28,11 +28,12 @@ namespace Application.Services.Commons
             try
             {
                 var entity = _repository.GetSingleById(id);
-                if (entity == null)
-                    return ServiceResult<TDto>.NotFound($"Entity with id {id} not found");
-
                 var dto = _mapper.Map<TDto>(entity);
                 return ServiceResult<TDto>.Success(dto);
+            }
+            catch (KeyNotFoundException)
+            {
+                return ServiceResult<TDto>.NotFound($"Entity with id {id} not found");
             }
             catch (Exception ex)
             {
@@ -86,9 +87,15 @@ namespace Application.Services.Commons
                 var dtoValidationResult = ValidateCreatedDto(dto);
                 if (!dtoValidationResult.IsSuccess)
                     return ServiceResult<TDto>.ValidationError(dtoValidationResult.Message);
-                var existingEntity = _repository.GetSingleById(id);
-                if (existingEntity == null)
+                TEntity existingEntity;
+                try
+                {
+                    existingEntity = _repository.GetSingleById(id);
+                }
+                catch (KeyNotFoundException)
+                {
                     return ServiceResult<TDto>.NotFound($"Entity with id {id} not found");
+                }
 
                 _mapper.Map(dto, existingEntity);
 

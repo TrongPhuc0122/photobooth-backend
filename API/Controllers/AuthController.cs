@@ -1,3 +1,5 @@
+using API.Security;
+using Microsoft.AspNetCore.RateLimiting;
 using Application.DTOs.Identity;
 using Application.Interfaces.Services.Identity;
 using Microsoft.AspNetCore.Authorization;
@@ -101,6 +103,7 @@ namespace API.Controllers
         }
 
         [AllowAnonymous]
+        [EnableRateLimiting(AuthRateLimit.PasswordReset)]
         [HttpPost("ForgotPasswordByEmail/{email}")]
         public async Task<IActionResult> ForgotPasswordByEmail(string email)
         {
@@ -108,9 +111,11 @@ namespace API.Controllers
             return ToActionResult(result);
         }
 
-        // Mentor dung policy "CreateAccount" (khong ton tai trong photobooth) -> doi sang "WriteAccount"
+        // Nguoi quen mat khau chua dang nhap: token reset (gui qua email) da du xac thuc.
+        // Rate limit theo IP de chan do token.
+        [AllowAnonymous]
+        [EnableRateLimiting(AuthRateLimit.PasswordReset)]
         [HttpPost("ResetPassword")]
-        [Authorize(Policy = "WriteAccount")]
         public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordDto resetPassword)
         {
             var result = await _authService.ResetPasswordAsync(resetPassword);

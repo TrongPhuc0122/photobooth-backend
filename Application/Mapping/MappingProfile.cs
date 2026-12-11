@@ -25,7 +25,10 @@ namespace Application.Mappings
 
             // Voucher
             CreateMap<Voucher, VoucherDto>();
-            CreateMap<CreateVoucherDto, Voucher>();
+            // DTO gui phan tram (0-100), entity luu ti le (0-1). UsageCount chi server tang, khong lay tu client.
+            CreateMap<CreateVoucherDto, Voucher>()
+                .ForMember(dest => dest.DiscountPercent, opt => opt.MapFrom(src => src.DiscountPercent / 100.0f))
+                .ForMember(dest => dest.UsageCount, opt => opt.Ignore());
 
             // Topic
             CreateMap<Topic, TopicDto>()

@@ -1,3 +1,4 @@
+using Shared.Constants;
 using Application.DTOs.Identites;
 using API.Security;
 using Application.Interfaces;
@@ -51,6 +52,7 @@ namespace API.Controllers
                 : PhysicalFile(result.Data!, "image/png");
         }
 
+        [Authorize(Policy = Permissions.PhotoRead)]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetPhoto(int id)
         {

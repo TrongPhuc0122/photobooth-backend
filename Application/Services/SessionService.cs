@@ -72,7 +72,7 @@ public class SessionService : ISessionService
                 : ServiceResult<CaptureSession>.ValidationError("Hóa đơn không thuộc booth này");
         }
 
-        var invoice = _invoiceRepository.GetSingleByCondition(i => i.InvoiceCode == invoiceCode);
+        var invoice = _invoiceRepository.Query().FirstOrDefault(i => i.InvoiceCode == invoiceCode);
         if (invoice == null)
             return ServiceResult<CaptureSession>.ValidationError("Không tồn tại hóa đơn");
         if (invoice.BoothId != boothId)

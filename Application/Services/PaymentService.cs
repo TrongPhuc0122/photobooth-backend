@@ -102,6 +102,7 @@ public class PaymentService : GenericService<Payment, PaymentDto, CreatePaymentD
 
             var result = new PaymentDto
             {
+                PaymentId = payment.PaymentId,
                 Amount = payment.Amount,
                 Status = payment.Status,
                 QR = payment.qr_rawdata

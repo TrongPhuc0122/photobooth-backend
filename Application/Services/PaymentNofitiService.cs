@@ -16,6 +16,7 @@ public class PaymentNotifyServices : IPaymentNotificationService
 {
     private readonly IGenericRepository<PaymentNotification, int> _notificationRepository;
     private readonly IGenericRepository<Payment, int> _paymentRepository;
+    private readonly IGenericRepository<Invoice, int> _invoiceRepository;
     private readonly EpayOptions _options;
     private readonly IEPAYClientService _epay;
     private readonly IUnitOfWork _unitOfWork;
@@ -25,6 +26,7 @@ public class PaymentNotifyServices : IPaymentNotificationService
     public PaymentNotifyServices(
         IGenericRepository<PaymentNotification, int> notificationRepository,
         IGenericRepository<Payment, int> paymentRepository,
+        IGenericRepository<Invoice, int> invoiceRepository,
         IOptions<EpayOptions> options,
         IEPAYClientService epay,
         IUnitOfWork unitOfWork,
@@ -33,6 +35,7 @@ public class PaymentNotifyServices : IPaymentNotificationService
     {
         _notificationRepository = notificationRepository;
         _paymentRepository = paymentRepository;
+        _invoiceRepository = invoiceRepository;
         _options = options.Value;
         _unitOfWork = unitOfWork;
         _epay = epay;
@@ -107,6 +110,18 @@ public class PaymentNotifyServices : IPaymentNotificationService
         }
 
         payment.Status = PaymentStatus.Paid;
+
+        // Hóa đơn đã lập trước khi tiền về (FlowStatus = false): giờ đã thu tiền thì tính doanh thu.
+        // Lưu cùng một SaveChanges với trạng thái Paid.
+        if (!string.IsNullOrEmpty(payment.InvoiceCode))
+        {
+            var invoice = _invoiceRepository.Query().FirstOrDefault(i => i.InvoiceCode == payment.InvoiceCode);
+            if (invoice != null)
+                invoice.FlowStatus = true;
+            else
+                _logger.LogWarning("Payment {PaymentId} gắn InvoiceCode {InvoiceCode} nhưng không tìm thấy hóa đơn",
+                    payment.PaymentId, payment.InvoiceCode);
+        }
 
         var notification = new PaymentNotification
         {
