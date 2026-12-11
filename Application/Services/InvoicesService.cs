@@ -17,6 +17,7 @@ namespace Application.Services
     {
         private readonly IGenericRepository<Voucher, int> _voucherRepository;
         private readonly IGenericRepository<Booths, Guid> _boothRepository;
+        private readonly IGenericRepository<VoucherBranch, int> _voucherBranchRepository;
         private readonly IVoucherUsageRepository _voucherUsage;
         private readonly IGenericRepository<Payment, int> _paymentRepository;
 
@@ -26,6 +27,7 @@ namespace Application.Services
             IGenericRepository<Booths, Guid> boothRepository,
             IVoucherUsageRepository voucherUsage,
             IGenericRepository<Payment, int> paymentRepository,
+            IGenericRepository<VoucherBranch, int> voucherBranchRepository,
             IMapper mapper,
             IUnitOfWork unitOfWork
         ) : base(repository, mapper, unitOfWork)
@@ -34,6 +36,7 @@ namespace Application.Services
             _boothRepository = boothRepository;
             _voucherUsage = voucherUsage;
             _paymentRepository = paymentRepository;
+            _voucherBranchRepository = voucherBranchRepository;
         }
 
         public async Task<ServiceResult<InvoiceDto>> CreateInvoice(Guid boothId, CreateInvoicesDto dto)
@@ -52,6 +55,12 @@ namespace Application.Services
                 voucher = _voucherRepository.Query().FirstOrDefault(v => v.VoucherCode == dto.VoucherCode);
                 if (voucher == null)
                     return ServiceResult<InvoiceDto>.ValidationError("Voucher không tồn tại");
+                // Voucher gán chi nhánh cụ thể: chỉ booth thuộc các chi nhánh đó được dùng
+                var boothBranchId = _boothRepository.Query().Where(b => b.BoothId == boothId).Select(b => b.BranchId).FirstOrDefault();
+                var voucherId = voucher.VoucherId;
+                var branchIds = _voucherBranchRepository.Query().Where(vb => vb.VoucherId == voucherId).Select(vb => vb.BranchId).ToList();
+                if (branchIds.Count > 0 && !branchIds.Contains(boothBranchId))
+                    return ServiceResult<InvoiceDto>.ValidationError("Voucher không áp dụng cho chi nhánh này");
                 var status = VoucherStatus(voucher);
                 if(status == UsedStatus.UpComing)
                     return ServiceResult<InvoiceDto>.ValidationError("Voucher chưa diễn ra");

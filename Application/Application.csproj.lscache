@@ -24,6 +24,7 @@ MaxSupportedLangVersion=14.0
 Optimize=false
 OutputType=Library
 ProjectAssetsFile=<PATH>obj/project.assets.json
+PublishAot=false
 RootNamespace=Application
 TargetFramework=net10.0
 TargetFrameworkIdentifier=.NETCoreApp

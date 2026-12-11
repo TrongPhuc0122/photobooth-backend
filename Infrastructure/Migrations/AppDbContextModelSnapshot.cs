@@ -17,7 +17,7 @@ namespace Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.5")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -1470,9 +1470,6 @@ namespace Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("VoucherId"));
 
-                    b.Property<string>("BranchCode")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -1515,6 +1512,21 @@ namespace Infrastructure.Migrations
                     b.HasKey("VoucherId");
 
                     b.ToTable("Vouchers");
+                });
+
+            modelBuilder.Entity("Domain.Entities.VoucherBranch", b =>
+                {
+                    b.Property<int>("VoucherId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("BranchId")
+                        .HasColumnType("int");
+
+                    b.HasKey("VoucherId", "BranchId");
+
+                    b.HasIndex("BranchId");
+
+                    b.ToTable("VoucherBranches");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -2071,6 +2083,25 @@ namespace Infrastructure.Migrations
                     b.Navigation("Booth");
                 });
 
+            modelBuilder.Entity("Domain.Entities.VoucherBranch", b =>
+                {
+                    b.HasOne("Domain.Entities.Branch", "Branch")
+                        .WithMany()
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.Voucher", "Voucher")
+                        .WithMany("VoucherBranches")
+                        .HasForeignKey("VoucherId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Branch");
+
+                    b.Navigation("Voucher");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Domain.Entities.Identity.ApplicationRole", null)
@@ -2173,6 +2204,11 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Domain.Entities.Topic", b =>
                 {
                     b.Navigation("TopicsFrames");
+                });
+
+            modelBuilder.Entity("Domain.Entities.Voucher", b =>
+                {
+                    b.Navigation("VoucherBranches");
                 });
 #pragma warning restore 612, 618
         }

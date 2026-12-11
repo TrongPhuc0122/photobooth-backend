@@ -7,7 +7,6 @@ namespace Domain.Entities
     {
         [Key]
         public int VoucherId{ get; set; }
-        public string? BranchCode { get; set; }
         public string VoucherCode{ get; set; } = string.Empty;
         public string Purpose{ get; set; } = string.Empty;
         public float DiscountPercent{ get; set; }
@@ -17,6 +16,9 @@ namespace Domain.Entities
         public int? UsageLimit{ get; set; }
         public int UsageCount { get; set; }
         public string Creator { get; set; } = string.Empty;
+
+        /// <summary>Chi nhánh áp dụng; rỗng = mọi chi nhánh.</summary>
+        public virtual ICollection<VoucherBranch> VoucherBranches { get; set; } = new List<VoucherBranch>();
 
     }
 }

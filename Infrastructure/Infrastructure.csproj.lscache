@@ -24,6 +24,7 @@ MaxSupportedLangVersion=14.0
 Optimize=false
 OutputType=Library
 ProjectAssetsFile=<PATH>obj/project.assets.json
+PublishAot=false
 RootNamespace=Infrastructure
 TargetFramework=net10.0
 TargetFrameworkIdentifier=.NETCoreApp
@@ -121,6 +122,10 @@ Migrations/
  20261209104231_CaptureSession.Designer.cs
  20261210085130_PermissionCatalog.cs
  20261210085130_PermissionCatalog.Designer.cs
+ 20261211042150_VoucherBranches.cs
+ 20261211042150_VoucherBranches.Designer.cs
+ 20261211042604_MultiBranches.cs
+ 20261211042604_MultiBranches.Designer.cs
  AppDbContextModelSnapshot.cs
 Notifications/NoOpNotificationService.cs
 obj/Debug/net10.0/

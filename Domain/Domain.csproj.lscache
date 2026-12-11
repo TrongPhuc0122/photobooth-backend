@@ -25,6 +25,7 @@ MaxSupportedLangVersion=14.0
 Optimize=false
 OutputType=Library
 ProjectAssetsFile=<PATH>obj/project.assets.json
+PublishAot=false
 RootNamespace=Domain
 TargetFramework=net10.0
 TargetFrameworkIdentifier=.NETCoreApp
@@ -91,6 +92,7 @@ Entities/
  TopicsFrames.cs
  Video.cs
  Voucher.cs
+ VoucherBranch.cs
 obj/Debug/net10.0/
  .NETCoreApp,Version=v10.0.AssemblyAttributes.cs
  Domain.AssemblyInfo.cs

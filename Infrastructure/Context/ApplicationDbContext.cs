@@ -36,6 +36,20 @@ namespace Infrastructure.Context
                 .WithMany(f => f.TopicsFrames)
                 .HasForeignKey(tf => tf.FrameId);
 
+            // Voucher áp dụng cho nhiều chi nhánh; xoá voucher/chi nhánh thì xoá luôn dòng gán
+            modelBuilder.Entity<VoucherBranch>(b =>
+            {
+                b.HasKey(vb => new { vb.VoucherId, vb.BranchId });
+                b.HasOne(vb => vb.Voucher)
+                    .WithMany(v => v.VoucherBranches)
+                    .HasForeignKey(vb => vb.VoucherId)
+                    .OnDelete(DeleteBehavior.Cascade);
+                b.HasOne(vb => vb.Branch)
+                    .WithMany()
+                    .HasForeignKey(vb => vb.BranchId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
             modelBuilder.Entity<Photo>(b =>
             {
                 // Collation BIN2: so sanh phan biet hoa/thuong. Collation mac dinh cua SQL Server khong phan biet,
@@ -106,6 +120,7 @@ namespace Infrastructure.Context
         }
         public DbSet<Branch> Branches { get; set; }
         public DbSet<Voucher> Vouchers { get; set; }
+        public DbSet<VoucherBranch> VoucherBranches { get; set; }
         public DbSet<Payment> Payments { get; set; }
         public DbSet<BoothResources> BoothResources { get; set; }
         public DbSet<Invoice> Invoices { get; set; }
