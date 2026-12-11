@@ -145,6 +145,7 @@ Interfaces/
   IRoleQuery.cs
   IUserQuery.cs
  Repositories/
+  IPaymentStatusRepository.cs
   IPermissionRepository.cs
   IVoucherUsageRepository.cs
  Services/

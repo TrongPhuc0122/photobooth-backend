@@ -71,6 +71,7 @@ Context/
   UserQuery.cs
  Repositories/
   GenericRepository.cs
+  PaymentStatusRepository.cs
   PermissionRepository.cs
   VoucherUsageRepository.cs
  ApplicationDbContext.cs

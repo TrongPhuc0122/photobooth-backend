@@ -6,5 +6,7 @@ public enum PaymentStatus
     Pending,
     Paid,
     Failed,
-    Expired
+    Expired,
+    // Booth huỷ giao dịch, đã huỷ mapping VA bên EPAY (pcode 9002)
+    Cancelled
 }

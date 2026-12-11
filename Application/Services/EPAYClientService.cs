@@ -103,18 +103,14 @@ public class EPAYClientService : IEPAYClientService
 
     public async Task<ServiceResult<CancelDto>> CancelAsync(CreateCancelDto dto)
     {
-        if (string.IsNullOrWhiteSpace(_options.CancelPcode))
-        {
-            // Trước đây gửi pcode 9000 (= đăng ký VA) nên lệnh "huỷ" thực chất là đăng ký thêm VA
-            return ServiceResult<CancelDto>.InternalServerError("Chưa cấu hình Epay:CancelPcode, không gửi lệnh huỷ VA");
-        }
         try
         {
             var plain = JsonSerializer.Serialize(dto);
             var encrypted = Encrypt3DesHex(plain, _options.Key3Des);
             var req = new CreateRequest
             {
-                pcode = _options.CancelPcode,
+                // Tài liệu DepositCode API V1.4 mục 6.3: huỷ mapping = 9002 (9000 là đăng ký)
+                pcode = "9002",
                 merchant_code = _options.MerchantCode,
                 data = encrypted
             };
@@ -127,7 +123,7 @@ public class EPAYClientService : IEPAYClientService
             if (!httpRes.IsSuccessStatusCode)
             {
                 return ServiceResult<CancelDto>.InternalServerError(
-                    $"EPAY trả về {httpRes.StatusCode}: {rawBody}");
+                    $"EPAY trả về HTTP {(int)httpRes.StatusCode} khi huỷ VA");
             }
 
             var result = JsonSerializer.Deserialize<CancelDto>(rawBody);

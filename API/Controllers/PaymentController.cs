@@ -28,6 +28,17 @@ namespace API.Controllers
             var result = await _paymentService.CreatePayment(dto, boothId);
             return ToActionResult(result);
         }
+
+        // Booth huỷ giao dịch khi khách bỏ thanh toán: huỷ mapping VA bên EPAY (pcode 9002)
+        [Authorize(AuthenticationSchemes = BoothAuthDefaults.Scheme)]
+        [HttpPost("{boothId:guid}/{paymentId:int}/cancel")]
+        public async Task<IActionResult> Cancel(Guid boothId, int paymentId)
+        {
+            if (ForbidOtherBooth(boothId) is { } forbid) return forbid;
+            var result = await _paymentService.CancelPayment(paymentId, boothId);
+            return ToActionResult(result);
+        }
+
         [Authorize(Policy = Permissions.PaymentRead)]
         [HttpGet]
         public IActionResult GetAll([FromQuery] PaymentQueryParameters parameters)

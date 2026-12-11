@@ -95,7 +95,13 @@ public class PaymentNotifyServices : IPaymentNotificationService
 
         // 5. Chỉ chấp nhận payment đang chờ thanh toán (chặn notify lặp / payment đã Paid, Failed)
         if (payment.Status != PaymentStatus.Pending)
+        {
+            // Tiền về cho VA đã huỷ / hết hạn: cần đối soát tay với EPAY
+            if (payment.Status is PaymentStatus.Cancelled or PaymentStatus.Expired)
+                _logger.LogWarning("EPAY notify cho payment {PaymentId} đã {Status}: map_id={MapId}, ReferenceId={ReferenceId}, số tiền {Amount}",
+                    payment.PaymentId, payment.Status, dto.MapId, dto.ReferenceId, dto.Amount);
             return Respond("11", $"{NotifyResponseMessage["11"]}: giao dịch không ở trạng thái chờ thanh toán");
+        }
 
         var nowVn = PaymentConstants.NowVn();
         if (nowVn > payment.CreatedAt.AddMinutes(15))

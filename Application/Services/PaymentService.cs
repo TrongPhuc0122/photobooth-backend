@@ -6,6 +6,7 @@ using Application.DTOs.Commons;
 using Application.DTOs.Identites.Payment;
 using Application.Interfaces;
 using Application.Interfaces.Commons;
+using Application.Interfaces.Repositories;
 using Application.Services.Commons;
 using AutoMapper;
 using Domain.Entities;
@@ -22,6 +23,7 @@ public class PaymentService : GenericService<Payment, PaymentDto, CreatePaymentD
     private readonly IGenericRepository<Booths, Guid> _boothRepository;
     private readonly IGenericRepository<PaymentNotification, int> _notifyRepositpry;
     private readonly IEPAYClientService _epayClient;
+    private readonly IPaymentStatusRepository _statusRepository;
     private readonly EpayOptions _options;
     private readonly ILogger<PaymentService> _logger;
     public PaymentService(
@@ -32,6 +34,7 @@ public class PaymentService : GenericService<Payment, PaymentDto, CreatePaymentD
         IUnitOfWork unitOfWork,
         IOptions<EpayOptions> options,
         IEPAYClientService ePAYClient,
+        IPaymentStatusRepository statusRepository,
         ILogger<PaymentService> logger
     ) : base(repository, mapper, unitOfWork)
     {
@@ -39,6 +42,7 @@ public class PaymentService : GenericService<Payment, PaymentDto, CreatePaymentD
         _notifyRepositpry = notifyRepository;
         _options = options.Value;
         _epayClient = ePAYClient;
+        _statusRepository = statusRepository;
         _logger = logger;
     }
 
@@ -124,7 +128,10 @@ public class PaymentService : GenericService<Payment, PaymentDto, CreatePaymentD
                         request_id = GenRequestId(_options.MerchantCode, booth.BoothPaymentId),
                         account_no = payment.account_no
                     };
-                    await _epayClient.CancelAsync(cancel);
+                    var cancelResult = await _epayClient.CancelAsync(cancel);
+                    if (!cancelResult.IsSuccess || cancelResult.Data!.response_code != "00")
+                        _logger.LogWarning("Huỷ VA thất bại sau lỗi tạo payment {PaymentId}: {Message}",
+                            payment.PaymentId, cancelResult.Data?.message ?? cancelResult.Message);
                 }
                 await _unitOfWork.SaveChangesAsync();
             }
@@ -132,6 +139,79 @@ public class PaymentService : GenericService<Payment, PaymentDto, CreatePaymentD
             return ServiceResult<PaymentDto>.InternalServerError("Lỗi tạo payment");
         }
     }
+
+    // Booth huỷ giao dịch (khách bỏ thanh toán): huỷ mapping VA bên EPAY rồi mới đánh dấu Cancelled.
+    // Thứ tự này đảm bảo: nếu EPAY huỷ lỗi thì VA vẫn sống và payment vẫn Pending, tiền về vẫn được ghi nhận.
+    public async Task<ServiceResult<PaymentDto>> CancelPayment(int paymentId, Guid boothId)
+    {
+        var payment = _repository.Query().FirstOrDefault(p => p.PaymentId == paymentId);
+        if (payment == null)
+            return ServiceResult<PaymentDto>.NotFound($"Không tồn tại PaymentId = {paymentId}");
+
+        var booth = _boothRepository.Query().FirstOrDefault(b => b.BoothId == boothId);
+        if (booth == null || payment.BoothPaymentId != booth.BoothPaymentId)
+            return ServiceResult<PaymentDto>.Forbidden("Payment không thuộc booth này");
+
+        switch (payment.Status)
+        {
+            case PaymentStatus.Paid:
+                return ServiceResult<PaymentDto>.Conflict("Khách đã thanh toán, không thể huỷ");
+            case PaymentStatus.Cancelled:
+            case PaymentStatus.Expired:
+            case PaymentStatus.Failed:
+                // Đã kết thúc: trả về trạng thái hiện tại để booth gọi lại (retry) không bị lỗi
+                return ServiceResult<PaymentDto>.Success(ToDto(payment));
+            case PaymentStatus.Created:
+                // Đang đăng ký VA (CreatePayment chưa xong) => chưa có account_no để huỷ
+                return ServiceResult<PaymentDto>.Conflict("Payment đang đăng ký VA, thử lại sau vài giây");
+        }
+
+        // Quá end_date thì EPAY tự huỷ D.C (tài liệu mục 6.1) => không gọi EPAY, chỉ đánh dấu Expired
+        if (PaymentConstants.NowVn() > payment.CreatedAt.AddMinutes(PaymentConstants.ExpireMinutes))
+            return await FinishAsync(payment, PaymentStatus.Expired);
+
+        if (string.IsNullOrEmpty(payment.account_no))
+            return await FinishAsync(payment, PaymentStatus.Cancelled);
+
+        var cancelResult = await _epayClient.CancelAsync(new CreateCancelDto
+        {
+            map_id = payment.map_id,
+            request_id = GenRequestId(_options.MerchantCode, booth.BoothPaymentId),
+            account_no = payment.account_no
+        });
+
+        if (!cancelResult.IsSuccess || cancelResult.Data!.response_code != "00")
+        {
+            var message = cancelResult.Data?.message ?? cancelResult.Message;
+            _logger.LogWarning("Huỷ VA payment {PaymentId} thất bại: {Code} {Message}",
+                payment.PaymentId, cancelResult.Data?.response_code, message);
+            return ServiceResult<PaymentDto>.InternalServerError($"EPAY không huỷ được VA: {message}");
+        }
+
+        return await FinishAsync(payment, PaymentStatus.Cancelled);
+    }
+
+    // Pending -> `to` bằng UPDATE có điều kiện. Nếu webhook đã kịp chuyển sang Paid thì giữ Paid.
+    private async Task<ServiceResult<PaymentDto>> FinishAsync(Payment payment, PaymentStatus to)
+    {
+        if (await _statusRepository.TryChangeStatusAsync(payment.PaymentId, PaymentStatus.Pending, to))
+        {
+            payment.Status = to;
+            return ServiceResult<PaymentDto>.Success(ToDto(payment));
+        }
+
+        _logger.LogWarning("Payment {PaymentId} đổi trạng thái trong lúc huỷ, không đánh dấu {Status}",
+            payment.PaymentId, to);
+        return ServiceResult<PaymentDto>.Conflict("Trạng thái payment vừa thay đổi (có thể khách đã thanh toán), kiểm tra lại");
+    }
+
+    private static PaymentDto ToDto(Payment p) => new()
+    {
+        PaymentId = p.PaymentId,
+        Amount = p.Amount,
+        Status = p.Status,
+        QR = p.qr_rawdata ?? string.Empty
+    };
 
     public ServiceResult<PagedResult<PaymentFEDto>> GetAll(PaymentQueryParameters parameters)
     {

@@ -44,6 +44,7 @@ namespace Infrastructure
             services.AddScoped<IPaymentNotificationService, PaymentNotifyServices>();
             services.AddScoped<IBoothSecretStore, BoothSecretStore>();
             services.AddScoped<Application.Interfaces.Repositories.IVoucherUsageRepository, VoucherUsageRepository>();
+            services.AddScoped<Application.Interfaces.Repositories.IPaymentStatusRepository, PaymentStatusRepository>();
             return services;
         }
     }
