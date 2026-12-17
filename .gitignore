@@ -8,3 +8,6 @@ appsettings.Development.json
 Mock/
 # Ket qua chay tools/smoke-test-api.ps1
 tools/
+tests/
+.vscode/
+docs/

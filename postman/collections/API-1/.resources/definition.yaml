@@ -9,7 +9,7 @@ variables:
     secret: true
     disabled: false
   - key: bearerToken
-    value: ""
+    secret: true
     disabled: false
   - key: refreshToken
     value: ""
@@ -17,6 +17,83 @@ variables:
   - key: boothId
     value: ""
     disabled: false
+  - key: boothSecret
+    value: ""
+    disabled: false
+scripts:
+  - type: http:beforeRequest
+    code: "// Postman Pre-request Script: sinh token booth (HMAC) cho các API dành cho booth.\r
+
+      // Thuật toán giống hệt Application/Security/BoothCrypto.cs (CreateAuthToken):\r
+
+      //   token = \"{boothId}.{ts}.{nonce}.{base64url(HMAC-SHA256(secret, \"{boothId}|{ts}|{nonce}\"))}\"\r
+
+      //\r
+
+      // Cách dùng:\r
+
+      //   1. Admin cấp secret: POST /api/booths/{boothId}/secret (JWT admin) -> lấy \"secret\".\r
+
+      //   2. Trong Collection (hoặc Environment) tạo 2 biến:\r
+
+      //        boothId     = GUID của booth (vd f73aace1-ba2b-4aea-7c2a-08df5595e0de)\r
+
+      //        boothSecret = secret base64 vừa nhận\r
+
+      //   3. Dán script này vào tab \"Scripts > Pre-request\" của Collection (hoặc của từng request booth).\r
+
+      //   4. Ở request booth: Authorization = \"Bearer Token\", Token = {{boothToken}}\r
+
+      //      URL nên dùng {{boothId}}, vd POST {{baseUrl}}/api/Payment/{{boothId}}\r
+
+      //\r
+
+      // Mỗi lần bấm Send sẽ sinh token MỚI (token chỉ sống ±60s và chỉ dùng 1 lần).\r
+
+      \r
+
+      const CryptoJS = require('crypto-js');\r
+
+      \r
+
+      const boothId = (pm.variables.get('boothId') || '').trim().toLowerCase();\r
+
+      const secretB64 = (pm.variables.get('boothSecret') || '').trim();\r
+
+      \r
+
+      if (!boothId || !secretB64) {\r
+
+      \    console.warn('Bỏ qua sinh boothToken: chưa có biến boothId hoặc boothSecret');\r
+
+      } else {\r
+
+      \    const ts = Math.floor(Date.now() / 1000).toString();\r
+
+      \    const nonce = CryptoJS.lib.WordArray.random(16).toString(CryptoJS.enc.Hex);\r
+
+      \r
+
+      \    // Secret là base64 của 32 byte: phải giải base64 ra byte rồi mới dùng làm key\r
+
+      \    const key = CryptoJS.enc.Base64.parse(secretB64);\r
+
+      \    const sig = CryptoJS.HmacSHA256(`${boothId}|${ts}|${nonce}`, key)\r
+
+      \        .toString(CryptoJS.enc.Base64)\r
+
+      \        .replace(/=+$/, '')\r
+
+      \        .replace(/\\+/g, '-')\r
+
+      \        .replace(/\\//g, '_');\r
+
+      \r
+
+      \    pm.variables.set('boothToken', `${boothId}.${ts}.${nonce}.${sig}`);\r
+
+      }"
+    language: text/javascript
 auth:
   - id: 842586f7-2d07-4081-b5bd-eab72c402170
     type: bearer

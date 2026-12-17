@@ -26,7 +26,7 @@ body:
   type: json
   content: |-
     {
-      "amount": 601.6694951677359
+      "amount": 10000
     }
   $type: |-
     {
@@ -42,6 +42,10 @@ body:
       ],
       "additionalProperties": false
     }
+auth:
+  type: bearer
+  credentials:
+    token: "{{boothToken}}"
 settings: {}
 examples: ./.resources/-api-Payment-boothId.resources/examples
 order: 1000

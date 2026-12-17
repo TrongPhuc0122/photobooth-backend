@@ -7,8 +7,7 @@ headers:
   Content-Type: application/json
 pathVariables:
   - key: boothId
-    value: 5e53ed21-ae01-478c-315f-14508e35917c
-    disabled: false
+    value: "{{boothId}}"
     description: ""
     $type: |-
       {
@@ -64,6 +63,10 @@ body:
       ],
       "additionalProperties": false
     }
+auth:
+  type: bearer
+  credentials:
+    token: "{{boothToken}}"
 settings: {}
 examples: ./.resources/-api-Invoices-boothId.resources/examples
 order: 1000
