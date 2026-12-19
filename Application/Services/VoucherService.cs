@@ -33,12 +33,13 @@ namespace Application.Services
 
         public override async Task<ServiceResult<VoucherDto>> CreateAsync(CreateVoucherDto dto)
         {
-            if (!VoucherCodeFormat.IsValid(dto.VoucherCode))
-                return ServiceResult<VoucherDto>.ValidationError($"VoucherCode chỉ gồm chữ số, tối đa {VoucherCodeFormat.MaxLength} ký tự");
+            var validation = ValidateCreatedDto(dto);
+            if (!validation.IsSuccess) return ServiceResult<VoucherDto>.ValidationError(validation.Message);
             if((dto.UsageLimit == null || dto.UsageLimit == 0) && dto.EndDate == null)
             {
                 return ServiceResult<VoucherDto>.ValidationError("Không được bỏ trống UsageLimit và EndDate");
             }
+
             try
             {
                 if (_repository.CheckContains(v => v.VoucherCode == dto.VoucherCode))
@@ -89,6 +90,7 @@ namespace Application.Services
         {
             var validation = ValidateCreatedDto(dto);
             if (!validation.IsSuccess) return ServiceResult<VoucherDto>.ValidationError(validation.Message);
+            
             if ((dto.UsageLimit == null || dto.UsageLimit == 0) && dto.EndDate == null)
                 return ServiceResult<VoucherDto>.ValidationError("Không được bỏ trống UsageLimit và EndDate");
 
@@ -173,9 +175,11 @@ namespace Application.Services
         }
         public ServiceResult<IEnumerable<VoucherDto>> GetActiveVoucher()
         {
-            var vouchers = _repository.GetMulti(v => v.StartDate <= DateTime.UtcNow &&
-                                                     v.EndDate >= DateTime.UtcNow &&
-                                                     v.UsageCount < v.UsageLimit, BranchIncludes);
+            // Giới hạn theo thời gian và theo lượt là "một trong hai hoặc cả hai": thiếu vế nào thì vế đó không giới hạn.
+            var now = DateTime.UtcNow;
+            var vouchers = _repository.GetMulti(v => v.StartDate <= now &&
+                                                     (v.EndDate == null || v.EndDate >= now) &&
+                                                     (v.UsageLimit == null || v.UsageCount < v.UsageLimit), BranchIncludes);
             return ServiceResult<IEnumerable<VoucherDto>>.Success(vouchers.Select(ToDto).ToList());
         }
         public override ServiceResult<VoucherDto> GetById(int VoucherId)
@@ -305,6 +309,10 @@ namespace Application.Services
         {
             if (!VoucherCodeFormat.IsValid(createDto.VoucherCode))
                 return ServiceResult.ValidationError($"VoucherCode chỉ gồm chữ số, tối đa {VoucherCodeFormat.MaxLength} ký tự");
+            if (createDto.UsageLimit < 0)
+                return ServiceResult.ValidationError("UsageLimit không được âm");
+            if (createDto.EndDate != null && createDto.StartDate > createDto.EndDate)
+                return ServiceResult.ValidationError("StartDate phải trước hoặc bằng EndDate");
             return VoucherDiscountCheck(createDto)
                 ? ServiceResult.Success()
                 : ServiceResult.ValidationError("DiscountPercent phải trong khoảng 0–100");

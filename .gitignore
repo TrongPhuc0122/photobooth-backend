@@ -11,3 +11,10 @@ tools/
 tests/
 .vscode/
 docs/
+# API test scripts: cau hinh cuc bo (co mat khau) va ket qua chay
+scripts/
+structure.txt
+TEST_CHECKLIST.md
+ai-project-playbook/
+.postman/
+postman/

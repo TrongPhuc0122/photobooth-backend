@@ -3,6 +3,7 @@ using Shared.Constants;
 using Application.DTOs.Commons;
 using Application.DTOs.Identites;
 using Application.Interfaces;
+using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
 using Microsoft.AspNetCore.Mvc;
 using Infrastructure.Context.Repositories;
 
@@ -48,6 +49,16 @@ namespace API.Controllers
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] CreateBranchDto model)
         {
             var result = await _branchService.UpdateAsync(id, model);
+            return ToActionResult(result);
+        }
+
+        // Body: [ { "op": "replace", "path": "/creator", "value": "admin" } ]
+        [Authorize(Policy = Permissions.BranchWrite)]
+        [HttpPatch("{id:int}")]
+        [Consumes("application/json-patch+json", "application/json")]
+        public async Task<IActionResult> Patch([FromRoute] int id, [FromBody] JsonPatchDocument<CreateBranchDto> patch)
+        {
+            var result = await _branchService.PatchAsync(id, patch);
             return ToActionResult(result);
         }
 

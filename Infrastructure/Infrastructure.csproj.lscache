@@ -166,6 +166,7 @@ Microsoft.NETCore.App.Ref/System.Text.RegularExpressions.Generator.dll
  microsoft.aspnetcore.cryptography.internal/10.0.16/lib/net10.0/Microsoft.AspNetCore.Cryptography.Internal.dll
  microsoft.aspnetcore.cryptography.keyderivation/10.0.16/lib/net10.0/Microsoft.AspNetCore.Cryptography.KeyDerivation.dll
  microsoft.aspnetcore.identity.entityframeworkcore/10.0.16/lib/net10.0/Microsoft.AspNetCore.Identity.EntityFrameworkCore.dll
+ microsoft.aspnetcore.jsonpatch.systemtextjson/10.0.16/lib/net10.0/Microsoft.AspNetCore.JsonPatch.SystemTextJson.dll
  microsoft.bcl.asyncinterfaces/8.0.0/lib/netstandard2.1/Microsoft.Bcl.AsyncInterfaces.dll
  microsoft.bcl.cryptography/10.0.16/lib/net10.0/Microsoft.Bcl.Cryptography.dll
  microsoft.data.sqlclient/6.1.8/ref/net9.0/Microsoft.Data.SqlClient.dll

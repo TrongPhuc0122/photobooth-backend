@@ -10,8 +10,8 @@ body:
   content: |
     {
       "password": "Admin@123",
-      "userName": "admin"       // public
-      //"userName": "Admin321" //local
+      //"userName": "admin"       // public
+      "userName": "Admin321" //local
     }
   $type: |-
     {

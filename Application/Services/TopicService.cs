@@ -35,28 +35,49 @@ public class TopicService : GenericService<Topic, TopicDto, CreateTopicDto, int>
 
     public async override Task<ServiceResult<TopicDto>> CreateAsync(CreateTopicDto dto)
     {
+        // 1. Kiểm tra dữ liệu đầu vào
+        if (string.IsNullOrWhiteSpace(dto.TopicName))
+            return ServiceResult<TopicDto>.ValidationError("Tên topic không được để trống");
+        if (string.IsNullOrWhiteSpace(dto.Avatar))
+            return ServiceResult<TopicDto>.ValidationError("Avatar không được để trống");
+
+        // 2. Trùng tên (GetSingleByCondition ném KeyNotFoundException khi không thấy => hợp lệ)
         try
         {
-            var topic = _repository.GetSingleByCondition(t => t.TopicName == dto.TopicName);
-            return ServiceResult<TopicDto>.InternalServerError($"Đã tồn tại topic: {dto.TopicName}");
+            _repository.GetSingleByCondition(t => t.TopicName == dto.TopicName);
+            return ServiceResult<TopicDto>.ValidationError($"Đã tồn tại topic: {dto.TopicName}");
         }
         catch (KeyNotFoundException)
         {
-            var frame = _frameRepository.GetMulti(f => dto.FrameIds.Contains(f.FrameId));
-            if(frame.Count() != dto.FrameIds.Count())
-            {
-                return ServiceResult<TopicDto>.NotFound($"Không tồn tại Frame với Id: {string.Join(", ", dto.FrameIds)}");
-            }
-            byte[] avatarBytes;
-            try
-            {
-                avatarBytes = Convert.FromBase64String(CleanBase64(dto.Avatar));
-            }
-            catch (FormatException)
-            {
-                return ServiceResult<TopicDto>.ValidationError("Dữ liệu base64 không hợp lệ");
-            }
-            
+        }
+
+        // 3. Frame phải tồn tại
+        var frame = _frameRepository.GetMulti(f => dto.FrameIds.Contains(f.FrameId));
+        if (frame.Count() != dto.FrameIds.Count())
+            return ServiceResult<TopicDto>.NotFound($"Không tồn tại Frame với Id: {string.Join(", ", dto.FrameIds)}");
+
+        // 4. Avatar phải là base64 hợp lệ VÀ là ảnh thật
+        byte[] avatarBytes;
+        try
+        {
+            avatarBytes = Convert.FromBase64String(CleanBase64(dto.Avatar));
+        }
+        catch (FormatException)
+        {
+            return ServiceResult<TopicDto>.ValidationError("Dữ liệu base64 không hợp lệ");
+        }
+        try
+        {
+            Image.Identify(avatarBytes);
+        }
+        catch (Exception)
+        {
+            return ServiceResult<TopicDto>.ValidationError("Avatar không phải ảnh hợp lệ");
+        }
+
+        // 5. Lưu: nằm ngoài mọi catch KeyNotFound nên lỗi DB/file luôn được bắt ở đây
+        try
+        {
             var topic = new Topic
             {
                 TopicName = dto.TopicName,
@@ -66,19 +87,22 @@ public class TopicService : GenericService<Topic, TopicDto, CreateTopicDto, int>
                 BranchCode = dto.BranchCode,
                 CreateAt = DateTime.UtcNow
             };
+            // Gắn frame: EF tự điền TopicId và lưu bảng liên kết trong cùng lần SaveChanges
+            foreach (var frameId in dto.FrameIds)
+                topic.TopicsFrames.Add(new TopicsFrames { FrameId = frameId });
             _repository.Add(topic);
             await _unitOfWork.SaveChangesAsync();
 
             var avatarUrl = await SaveImageAsync(topic.TopicId, "avatar", avatarBytes);
             topic.Avatar = avatarUrl;
             await _unitOfWork.SaveChangesAsync();
-            
+
             var result = new TopicDto
             {
                 TopicId = topic.TopicId,
                 TopicName = topic.TopicName,
                 layoutType = topic.layoutType,
-                FrameCount = 0,
+                FrameCount = topic.TopicsFrames.Count,
                 Avatar = topic.Avatar,
                 BranchCode = topic.BranchCode,
                 CreateAt = topic.CreateAt
@@ -86,11 +110,82 @@ public class TopicService : GenericService<Topic, TopicDto, CreateTopicDto, int>
 
             return ServiceResult<TopicDto>.Created(result);
         }
-        catch(Exception ex)
+        catch (Exception ex)
         {
             return ServiceResult<TopicDto>.InternalServerError($"Lỗi tạo topic: {ex.Message}");
         }
+    }
 
+    // PUT: không dùng base vì mapper CreateTopicDto -> Topic sẽ ghi đè Avatar (URL) bằng chuỗi base64.
+    // Avatar rỗng = giữ ảnh cũ. Không đổi danh sách frame.
+    public async override Task<ServiceResult<TopicDto>> UpdateAsync(int id, CreateTopicDto dto)
+    {
+        if (string.IsNullOrWhiteSpace(dto.TopicName))
+            return ServiceResult<TopicDto>.ValidationError("Tên topic không được để trống");
+
+        Topic topic;
+        try
+        {
+            topic = _repository.GetSingleById(id);
+        }
+        catch (KeyNotFoundException)
+        {
+            return ServiceResult<TopicDto>.NotFound($"Không tìm thấy TopicId = {id}");
+        }
+
+        // Trùng tên với topic KHÁC (TopicId != id để không tự trùng với chính nó)
+        try
+        {
+            _repository.GetSingleByCondition(t => t.TopicName == dto.TopicName && t.TopicId != id);
+            return ServiceResult<TopicDto>.ValidationError($"Đã tồn tại topic: {dto.TopicName}");
+        }
+        catch (KeyNotFoundException)
+        {
+        }
+
+        // Ảnh mới (nếu có) phải là base64 hợp lệ và là ảnh thật
+        byte[]? avatarBytes = null;
+        if (!string.IsNullOrWhiteSpace(dto.Avatar))
+        {
+            try
+            {
+                avatarBytes = Convert.FromBase64String(CleanBase64(dto.Avatar));
+            }
+            catch (FormatException)
+            {
+                return ServiceResult<TopicDto>.ValidationError("Dữ liệu base64 không hợp lệ");
+            }
+            try
+            {
+                Image.Identify(avatarBytes);
+            }
+            catch (Exception)
+            {
+                return ServiceResult<TopicDto>.ValidationError("Avatar không phải ảnh hợp lệ");
+            }
+        }
+
+        try
+        {
+            topic.TopicName = dto.TopicName;
+            topic.layoutType = dto.layoutType;
+            topic.BranchCode = dto.BranchCode;
+            if (avatarBytes != null)
+                topic.Base64Avatar = dto.Avatar;
+
+            _repository.Update(topic);
+            await _unitOfWork.SaveChangesAsync();
+
+            // Ghi file SAU khi lưu DB thành công; URL giữ nguyên nên ảnh cũ bị thay tại chỗ
+            if (avatarBytes != null)
+                await SaveImageAsync(topic.TopicId, "avatar", avatarBytes);
+
+            return ServiceResult<TopicDto>.Success(_mapper.Map<TopicDto>(topic));
+        }
+        catch (Exception ex)
+        {
+            return ServiceResult<TopicDto>.InternalServerError($"Lỗi cập nhật topic: {ex.Message}");
+        }
     }
 
     public ServiceResult<PagedResult<TopicDto>> GetAll(TopicQueryParameters parameters)
@@ -123,7 +218,7 @@ public class TopicService : GenericService<Topic, TopicDto, CreateTopicDto, int>
                 TopicId = t.TopicId,
                 TopicName = t.TopicName,
                 layoutType = t.layoutType,
-                FrameCount = 0,
+                FrameCount = t.TopicsFrames.Count,
                 Avatar = t.Avatar,
                 Base64Avatar = t.Base64Avatar,
                 BranchCode = t.BranchCode,

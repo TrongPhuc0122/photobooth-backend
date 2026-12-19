@@ -69,7 +69,8 @@ namespace Application.Services
                     return ServiceResult<InvoiceDto>.ValidationError("Voucher đã hết hạn");
                 }
             }
-
+            if(dto.Quantity <= 0) return ServiceResult<InvoiceDto>.InternalServerError("Lỗi tạo hóa đơn: Số lượng in ra không thể bé hơn 1");
+            
             var finalPrice = CalcFinalPrice(dto.Price, voucher);
 
             // Kiểm tra payment TRƯỚC khi giữ lượt voucher, để từ chối thì không phải trả lại lượt

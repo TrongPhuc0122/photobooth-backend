@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Shared;
 using Shared.Results;
+using SharedKernel.Extensions;
 using SixLabors.ImageSharp;
 
 namespace Application.Services;
@@ -57,7 +58,12 @@ public class FrameService : GenericService<Frame, FrameDto, CreateFrameDto, int>
         {
             return ServiceResult<FrameDto>.NotFound($"Không tồn tại Topic với Id: {string.Join(", ", dto.TopicIds)}");
         }
-
+        
+        if(dto.Subject.IsNullOrWhiteSpace() || dto.Background.IsNullOrWhiteSpace() || dto.Overlay.IsNullOrWhiteSpace())
+        {
+            return ServiceResult<FrameDto>.InternalServerError("Thiểu ảnh tải lên");
+        }
+        
         byte[] subjectBytes, backgroundBytes, overlayBytes;
         try
         {
@@ -282,6 +288,84 @@ public class FrameService : GenericService<Frame, FrameDto, CreateFrameDto, int>
         }
     }
 
+    // PUT: không dùng base vì mapper CreateFrameDto -> Frame ghi đè Subject/Background/Overlay (URL) bằng base64
+    // và bỏ qua kiểm tra kích thước. Ảnh rỗng = giữ ảnh cũ. Không đổi danh sách Topic.
+    public override async Task<ServiceResult<FrameDto>> UpdateAsync(int id, CreateFrameDto dto)
+    {
+        if (string.IsNullOrWhiteSpace(dto.FrameName))
+            return ServiceResult<FrameDto>.ValidationError("Tên frame không được để trống");
+
+        Frame frame;
+        try
+        {
+            frame = _repository.GetSingleById(id);
+        }
+        catch (KeyNotFoundException)
+        {
+            return ServiceResult<FrameDto>.NotFound($"Không tìm thấy FrameId = {id}");
+        }
+
+        if (dto.BranchCode != null)
+        {
+            try
+            {
+                _branchRepository.GetSingleByCondition(b => b.BranchCode == dto.BranchCode);
+            }
+            catch (KeyNotFoundException)
+            {
+                return ServiceResult<FrameDto>.NotFound($"Không tồn tại BranchCode = {dto.BranchCode}");
+            }
+        }
+
+        // Kiểm tra cả 3 ảnh TRƯỚC khi đổi bất cứ thứ gì
+        var images = new (string Name, string? Base64)[]
+        {
+            ("Subject", dto.Subject), ("Background", dto.Background), ("Overlay", dto.Overlay)
+        };
+        var bytesByName = new Dictionary<string, byte[]>();
+        foreach (var (name, base64) in images)
+        {
+            if (string.IsNullOrWhiteSpace(base64)) continue;   // không gửi = giữ ảnh cũ
+
+            byte[] bytes;
+            try
+            {
+                bytes = Convert.FromBase64String(CleanBase64(base64));
+            }
+            catch (FormatException)
+            {
+                return ServiceResult<FrameDto>.ValidationError("Dữ liệu base64 không hợp lệ");
+            }
+            var check = ValidateImageDimension(bytes, name);
+            if (check != null) return ServiceResult<FrameDto>.ValidationError(check);
+            bytesByName[name] = bytes;
+        }
+
+        try
+        {
+            frame.FrameName = dto.FrameName;
+            frame.BranchCode = dto.BranchCode;
+            frame.Branchname = dto.BranchName;
+            frame.UpdateAt = DateTime.UtcNow;
+            if (bytesByName.ContainsKey("Subject")) frame.Base64Subject = dto.Subject!;
+            if (bytesByName.ContainsKey("Background")) frame.Base64Background = dto.Background!;
+            if (bytesByName.ContainsKey("Overlay")) frame.Base64Overlay = dto.Overlay!;
+
+            _repository.Update(frame);
+            await _unitOfWork.SaveChangesAsync();
+
+            // Ghi file SAU khi lưu DB thành công; URL giữ nguyên nên ảnh cũ bị thay tại chỗ
+            foreach (var (name, bytes) in bytesByName)
+                await SaveImageAsync(frame.FrameId, name.ToLowerInvariant(), bytes);
+
+            return ServiceResult<FrameDto>.Success(_mapper.Map<FrameDto>(frame));
+        }
+        catch (Exception ex)
+        {
+            return ServiceResult<FrameDto>.InternalServerError($"Lỗi cập nhật frame: {ex.Message}");
+        }
+    }
+
     private static string CleanBase64(string base64)
     {
         var commaIndex = base64.IndexOf(',');
@@ -304,6 +388,11 @@ public class FrameService : GenericService<Frame, FrameDto, CreateFrameDto, int>
         catch (UnknownImageFormatException)
         {
             return $"{fieldName} không đúng định dạng ảnh (png, jpg, ...)";
+        }
+        catch (Exception)
+        {
+            // Ảnh đúng định dạng nhưng nội dung hỏng/bị cắt cụt (InvalidImageContentException, hết dữ liệu, ...)
+            return $"{fieldName} bị hỏng hoặc không đọc được";
         }
     }
 

@@ -94,7 +94,6 @@ obj/Debug/net10.0/
  .NETCoreApp,Version=v10.0.AssemblyAttributes.cs
  API.AssemblyInfo.cs
  API.GlobalUsings.g.cs
- API.MvcApplicationPartsAssemblyInfo.cs
 Security/
  BoothAuthenticationHandler.cs
  ShareRateLimit.cs
@@ -136,6 +135,7 @@ Microsoft.NETCore.App.Ref/System.Text.RegularExpressions.Generator.dll
  azure.identity/1.17.1/lib/net8.0/Azure.Identity.dll
  microsoft.aspnetcore.authentication.jwtbearer/10.0.0/lib/net10.0/Microsoft.AspNetCore.Authentication.JwtBearer.dll
  microsoft.aspnetcore.identity.entityframeworkcore/10.0.16/lib/net10.0/Microsoft.AspNetCore.Identity.EntityFrameworkCore.dll
+ microsoft.aspnetcore.jsonpatch.systemtextjson/10.0.16/lib/net10.0/Microsoft.AspNetCore.JsonPatch.SystemTextJson.dll
  microsoft.aspnetcore.openapi/10.0.16/lib/net10.0/Microsoft.AspNetCore.OpenApi.dll
  microsoft.bcl.asyncinterfaces/8.0.0/lib/netstandard2.1/Microsoft.Bcl.AsyncInterfaces.dll
  microsoft.bcl.cryptography/10.0.16/lib/net10.0/Microsoft.Bcl.Cryptography.dll

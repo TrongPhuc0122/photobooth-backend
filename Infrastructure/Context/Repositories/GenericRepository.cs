@@ -34,7 +34,21 @@ namespace Infrastructure.Context.Repositories
         public virtual void Update(TEntity entity)
         {
             _dbSet.Attach(entity);
-            _context.Entry(entity).State = EntityState.Modified;
+            var entry = _context.Entry(entity);
+            entry.State = EntityState.Modified;
+            ExcludeIdentityColumns(entry);
+        }
+
+        // State = Modified đánh dấu MỌI cột, kể cả cột IDENTITY (vd Booths.BoothPaymentId).
+        // SQL Server cấm UPDATE cột IDENTITY (lỗi 8102) nên phải bỏ đánh dấu các cột do DB tự sinh.
+        private static void ExcludeIdentityColumns(Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry entry)
+        {
+            foreach (var p in entry.Properties)
+            {
+                if (p.Metadata.ValueGenerated == Microsoft.EntityFrameworkCore.Metadata.ValueGenerated.OnAdd
+                    && !p.Metadata.IsPrimaryKey())
+                    p.IsModified = false;
+            }
         }
 
         public virtual TEntity Delete(TEntity entity)
@@ -65,7 +79,9 @@ namespace Infrastructure.Context.Repositories
 
             baseEntity.IsDeleted = true;
             baseEntity.DeletedAt = DateTime.UtcNow;
-            _context.Entry(entity).State = EntityState.Modified;
+            var entry = _context.Entry(entity);
+            entry.State = EntityState.Modified;
+            ExcludeIdentityColumns(entry);
             return entity;
         }
 

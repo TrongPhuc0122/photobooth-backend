@@ -32,7 +32,7 @@
         public new static ServiceResult<T> Unauthorized(string message) => new() { ResultType = ServiceResultType.Unauthorized, Message = message };
         public new static ServiceResult<T> Forbidden(string message) => new() { ResultType = ServiceResultType.Forbidden, Message = message };
         public new static ServiceResult<T> Conflict(string message) => new() { ResultType = ServiceResultType.Conflict, Message = message };
-        public new static ServiceResult<T> InternalServerError(string message) => new() { ResultType = ServiceResultType.Error, Message = message };
+        public new static ServiceResult<T> InternalServerError(string message) => new() { ResultType = ServiceResultType.InternalServerError, Message = message };
     }
 
     

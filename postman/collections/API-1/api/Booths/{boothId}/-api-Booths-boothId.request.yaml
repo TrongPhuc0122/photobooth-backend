@@ -1,26 +1,8 @@
 $kind: http-request
 name: /api/Booths/:boothId
 description: ""
-url: "{{baseUrl}}/api/Booths/:boothId"
-method: GET
-pathVariables:
-  - key: boothId
-    value: 5e53ed21-ae01-478c-315f-14508e35917c
-    disabled: false
-    description: ""
-    $type: |-
-      {
-        "type": "object",
-        "properties": {
-          "value": {
-            "type": "string",
-            "format": "uuid"
-          }
-        },
-        "required": [
-          "value"
-        ]
-      }
+url: "{{baseUrl}}/api/Booths/{{boothId}}"
+method: POST
 body:
   type: text
   content: ""

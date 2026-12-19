@@ -11,6 +11,8 @@ using Application.DTOs.Commons;
 using System.Linq.Expressions;
 using Application.DTOs.Identites;
 using System.Runtime.InteropServices;
+using System.Reflection;
+using System.Security.Cryptography;
 
 namespace Application.Services
 {
@@ -167,7 +169,7 @@ namespace Application.Services
                     RibbonCount = b.BoothResources!.RibbonCount,
                     RibbonMax = b.BoothResources!.RibbonMax,
                     MonthlyRevenue = b.Invoices
-                        .Where(i => i.CreatedAt.Month == DateTime.Now.Month &&
+                        .Where(i => i.FlowStatus == true && i.CreatedAt.Month == DateTime.Now.Month &&
                                 i.CreatedAt.Year == DateTime.Now.Year)
                         .Sum(i => i.Price),
                     BoothPaymentId = b.BoothPaymentId
@@ -185,6 +187,52 @@ namespace Application.Services
                 return ServiceResult<PagedResult<BoothDto>>.InternalServerError($"Lỗi truy vấn: {ex.Message}");
             }
         }
+        // PUT: tự gán từng trường thay vì dùng base, vì BranchCode trong dto không map được sang entity
+        // (entity chỉ có BranchId) => base sẽ lặng lẽ bỏ qua việc đổi chi nhánh.
+        public override async Task<ServiceResult<BoothDto>> UpdateAsync(Guid id, CreateBoothDto dto)
+        {
+            var nameCheck = ValidateBoothName(dto.BoothName);
+            if (!nameCheck.IsSuccess)
+                return ServiceResult<BoothDto>.ValidationError(nameCheck.Message);
+
+            Booths booth;
+            try
+            {
+                booth = _repository.GetSingleById(id);
+            }
+            catch (KeyNotFoundException)
+            {
+                return ServiceResult<BoothDto>.NotFound($"Không tìm thấy booth có id = {id}");
+            }
+
+            Branch branch;
+            try
+            {
+                branch = _branchRepository.GetSingleByCondition(b => b.BranchCode == dto.BranchCode);
+            }
+            catch (KeyNotFoundException)
+            {
+                return ServiceResult<BoothDto>.NotFound($"Không tìm thấy chi nhánh {dto.BranchCode}");
+            }
+
+            try
+            {
+                booth.BoothName = dto.BoothName;
+                booth.BoothIp = dto.BoothIp;
+                booth.Brand = dto.Brand;
+                booth.BranchId = branch.BranchId;
+                // Creator và BoothPaymentId không đổi khi sửa.
+
+                _repository.Update(booth);
+                await _unitOfWork.SaveChangesAsync();
+                return ServiceResult<BoothDto>.Success(_mapper.Map<BoothDto>(booth));
+            }
+            catch (Exception ex)
+            {
+                return ServiceResult<BoothDto>.InternalServerError($"Lỗi cập nhật booth: {ex.Message}");
+            }
+        }
+
         public override ServiceResult<BoothDto> GetById(Guid id)
         {
             Booths booth;
@@ -220,7 +268,7 @@ namespace Application.Services
                     RibbonCount = booth.BoothResources?.RibbonCount ?? 0,
                     RibbonMax = booth.BoothResources?.RibbonMax ?? 0,
                     MonthlyRevenue = booth.Invoices
-                        .Where(i => i.CreatedAt.Month == DateTime.Now.Month &&
+                        .Where(i => i.FlowStatus == true && i.CreatedAt.Month == DateTime.Now.Month &&
                                     i.CreatedAt.Year == DateTime.Now.Year)
                         .Sum(i => i.Price)
                 };
@@ -231,7 +279,6 @@ namespace Application.Services
                 return ServiceResult<BoothDto>.InternalServerError($"Lỗi truy vấn: {ex.Message}");
             }
         }     
-
         public ServiceResult<IEnumerable<BoothOptionDto>> GetAllOptions()
         {
             try
@@ -398,14 +445,22 @@ namespace Application.Services
 
             try
             {
-                var error = _errorRepository.GetSingleByCondition(
+                // Booth có thể báo cùng một lỗi nhiều lần: phải đóng hết, không chỉ một cái.
+                var errors = _errorRepository.GetMulti(
                     e => e.Cause == cause
-                    && e.Booths != null 
+                    && e.Booths != null
                     && e.Booths.BoothId == boothId
                     && !e.IsFixed,
-                    includes: ["Booths"]);
-                error.IsFixed = true;
-                _errorRepository.Update(error);
+                    includes: ["Booths"]).ToList();
+
+                if (errors.Count == 0)
+                    return ServiceResult.NotFound($"Không tìm thấy lỗi: '{cause}' cho booth id = {boothId}");
+
+                foreach (var error in errors)
+                {
+                    error.IsFixed = true;
+                    _errorRepository.Update(error);
+                }
                 await _unitOfWork.SaveChangesAsync();
                 return ServiceResult.Success();
             }
@@ -427,10 +482,15 @@ namespace Application.Services
                 var resource = _resourceRepository.GetSingleByCondition(
                     r => r.Booths != null && r.Booths.BoothId == boothId,
                     includes: ["Booths"]);
-
-                if (paper != null) resource.PaperCount += paper.Value;
-                if (ribbon != null) resource.RibbonCount += ribbon.Value;
                 
+                var error = CheckResource("Paper",  paper + resource.PaperCount,  resource.PaperMax)
+                        ?? CheckResource("Ribbon", ribbon + resource.RibbonCount, resource.RibbonMax);
+                if (error != null)
+                    return ServiceResult.ValidationError(error);
+
+                if (paper.HasValue)  resource.PaperCount  += paper.Value;
+                if (ribbon.HasValue) resource.RibbonCount += ribbon.Value;
+
                 _resourceRepository.Update(resource);
                 await _unitOfWork.SaveChangesAsync();
                 return ServiceResult.Success();
@@ -450,9 +510,17 @@ namespace Application.Services
                     r => r.Booths != null && r.Booths.BoothId == boothId,
                     includes: ["Booths"]);
 
-                if (paperMax != null) resource.PaperMax = paperMax.Value;
-                if (ribbonMax != null) resource.RibbonMax = ribbonMax.Value;
+                var error = CheckStorage("Paper", paperMax) ??
+                            CheckStorage("Ribbon", ribbonMax);
                 
+                if(error != null)
+                {
+                    return ServiceResult.ValidationError(error);
+                }
+
+                if(paperMax.HasValue) resource.PaperMax = paperMax.Value;
+                if(ribbonMax.HasValue) resource.RibbonMax = ribbonMax.Value;
+
                 _resourceRepository.Update(resource);
                 await _unitOfWork.SaveChangesAsync();
                 return ServiceResult.Success();
@@ -462,6 +530,7 @@ namespace Application.Services
                 return ServiceResult.NotFound($"Không tìm thấy tài nguyên trong booth id = {boothId}");
             }
         }
+        
         #endregion
         
         #region BoothHealth
@@ -555,7 +624,7 @@ namespace Application.Services
         {
             if(string.IsNullOrWhiteSpace(name))
             {
-                return ServiceResult.Success();
+                return ServiceResult.ValidationError("Tên Booth không hợp lệ");
             }
             if(name.Length < 3)
             {
@@ -567,5 +636,17 @@ namespace Application.Services
             }
             return ServiceResult.Success();
         }
+        private static string? CheckResource(string name, int? value, int max) => value switch
+        {
+            < 0            => $"{name} không được âm",
+            var v when v > max => $"{name} vượt quá tối đa {max}",
+            _              => null                               // hợp lệ
+        };
+
+        private static string? CheckStorage(string name, int? value) => value switch
+        {
+            < 0             => $"{name} không được âm",
+            _               => null    
+        };
     }
 }
